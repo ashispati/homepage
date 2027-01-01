@@ -1,0 +1,95 @@
+---
+// The top of the three Outdoors pages: the title, and a bar with the three views on the left and what to show on the right.
+import { to } from '../lib/text';
+import { kinds } from '../lib/trips';
+import PageHead from './PageHead.astro';
+interface Props {
+  view: 'Timeline' | 'Map' | 'Stats';
+}
+const { view } = Astro.props;
+const choices = Object.entries({ '': 'All', ...kinds });
+const views = [
+  { label: 'Timeline', href: '/outdoors/' },
+  { label: 'Map', href: '/outdoors/map/' },
+  { label: 'Stats', href: '/outdoors/stats/' },
+];
+---
+
+<PageHead title="Outdoors" />
+<div class="bar">
+  <div class="views">
+    {views.map(({ label, href }) => <a class="choice reach" href={to(href)} aria-current={label === view ? 'page' : undefined}>{label}</a>)}
+  </div>
+  <div class="choices" role="group" aria-label="Show">
+    {
+      choices.map(([kind, label]) => (
+        <button type="button" class="choice reach" data-show={kind} aria-pressed={kind ? 'false' : 'true'}>{label}</button>
+      ))
+    }
+  </div>
+</div>
+
+<style is:global>
+  /* how far down the bar reaches while it stays in view: what the pages keep in view starts below it */
+  :root {
+    --bar: 70px;
+  }
+</style>
+
+<style>
+  .bar {
+    position: sticky;
+    top: -1px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--margin) 10px;
+    border-top: 1px solid #fff;
+    background: #fff;
+  }
+  .views {
+    display: flex;
+    gap: 28px;
+  }
+  .views a {
+    min-height: calc(var(--bar) - 10px);
+    font-size: var(--size-minor);
+    line-height: 1;
+  }
+  .choices {
+    display: flex;
+    gap: 24px;
+    font-size: var(--size-choice);
+    white-space: nowrap;
+  }
+
+  /* phones: two rows, which scroll away. What stays is the row below them: the years, or the way back to the whole map. */
+  @media (max-width: 760px) {
+    .bar {
+      position: static;
+      display: block;
+      padding-bottom: 0;
+    }
+    .choices {
+      flex-wrap: wrap;
+      gap: 0 15px;
+    }
+    .views {
+      gap: 20px;
+    }
+    .views a {
+      min-height: 54px;
+    }
+  }
+  /* too narrow for one row: the alpine ones, then the rest */
+  @media (max-width: 415px) {
+    .choices {
+      max-width: 270px;
+      padding: 2px 0;
+    }
+    .choices button {
+      min-height: 36px;
+    }
+  }
+</style>

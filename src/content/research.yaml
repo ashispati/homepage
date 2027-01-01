@@ -1,0 +1,13 @@
+# The Research page. The three areas are the three states of the figure, in this order. Papers are in publications.yaml.
+
+intro: "Building ML models and tools for music understanding and creation"
+
+areas:
+  - title: Music Understanding
+    text: "Enabling computers to understand music the way humans do. Detecting rhythm, harmony, structure, and other metadata."
+
+  - title: Music Generation
+    text: "Building ML models capable of creating music with focus on interactive and controllable generation."
+
+  - title: Music Performance Assessment
+    text: "Judging how well a written musical score was performed, from recordings of student musicians."

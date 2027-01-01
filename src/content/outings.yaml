@@ -1,0 +1,562 @@
+# Every outing on the Outdoors pages, newest first. The sentences on the page are written from these fields.
+#
+#   dates          one or two days, as year-month-day
+#   kind           alpine-snow, alpine-rock, cragging-rock, race or milestone
+#   place          a place from src/data/places.ts (not for milestones)
+#   title          only if the page should show something other than the place's name
+#   route, summit, miles, feet, time      for both alpine kinds (leave out what you don't have)
+#   routes, hardest                       for cragging
+#   log                                   every route, for the Stats page: its grade, the number of pitches if it had several,
+#                                         led (true, or the pitches you led, such as [2, 4]; leave it out if you followed or
+#                                         top-roped), and how it went: onsight, flash, redpoint (finished, but with a fall or
+#                                         a take) or fell (not finished). If pitches went differently, list all of them.
+#                                         "routes" is how many there are.
+#   half_marathon, volunteered            for races
+#   title, line                           for running milestones, which are only on the timeline
+#   photos         the first one is the highlight. "photo" is the file name without its ending.
+#                  Put new originals in ../example_photos and run: npm run photos
+#
+
+- id: "2026-12-30-run"
+  dates: ["2026-12-30"]
+  kind: milestone
+  title: "1,000 miles in a year"
+  line: "144 runs"
+
+- id: "2026-12-28-red"
+  dates: ["2026-12-28", "2026-12-29"]
+  kind: cragging-rock
+  place: red
+  routes: 9
+  hardest: "5.9+"
+  log:
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.6", how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.8-", led: true, how: flash }
+    - { grade: "5.8", led: true, how: flash }
+    - { grade: "5.8", led: true, how: flash }
+    - { grade: "5.9+", led: true, how: flash }
+  photos:
+    - photo: "IMG_0108"
+      alt: "A broad, banded rock mountain rising from the desert floor"
+    - photo: "IMG_0140"
+      alt: "A rounded red sandstone dome above desert scrub"
+    - photo: "IMG_0121"
+      alt: "Red rock hills in front of grey mountains"
+    - photo: "IMG_0114"
+      alt: "Quickdraws clipped to a harness, with red rock out of focus behind"
+
+- id: "2026-12-02-run"
+  dates: ["2026-12-02"]
+  kind: milestone
+  title: "5k in 22:55"
+  line: "Fastest 5k"
+
+- id: "2026-11-21-smith"
+  dates: ["2026-11-21", "2026-11-22"]
+  kind: cragging-rock
+  place: smith
+  routes: 4
+  hardest: "5.7"
+  log:
+    - { grade: "5.4", pitches: 3, led: [3], how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.6", how: flash }
+    - { grade: "5.7", pitches: 2, led: true, how: flash }
+  photos:
+    - photo: "IMG_0014"
+      alt: "Golden cliffs with snow-covered peaks far behind"
+    - photo: "IMG_0047"
+      alt: "A climber in an orange jacket roped up on a tan rock face"
+    - photo: "IMG_0041"
+      alt: "A small figure on the skyline of a steep cliff"
+
+- id: "2026-11-07-smith"
+  dates: ["2026-11-07", "2026-11-08"]
+  kind: cragging-rock
+  place: smith
+  routes: 10
+  hardest: "5.9"
+  log:
+    - { grade: "5.5", led: true, how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.8", led: true, how: flash }
+    - { grade: "5.8", how: flash }
+    - { grade: "5.9-", how: flash }
+    - { grade: "5.9", how: redpoint }
+    - { grade: "5.10b", how: fell }
+  photos:
+    - photo: "3CAD937E-9BEE-4702-B65A-4EF3B75AC243"
+      alt: "A river reflecting a red sunset below dark cliffs"
+
+- id: "2026-10-24-run"
+  dates: ["2026-10-24"]
+  kind: milestone
+  title: "19.8 miles"
+  line: "Longest run"
+
+- id: "2026-10-18-silver"
+  dates: ["2026-10-18"]
+  kind: race
+  place: silver
+  title: "Silver Falls Trail Runs"
+  half_marathon: "2:01"
+  photos:
+    - photo: "IMG_1282"
+      alt: "A runner wearing a finisher’s medal at the finish line"
+
+- id: "2026-08-27-rooster"
+  dates: ["2026-08-27"]
+  kind: cragging-rock
+  place: rooster
+  routes: 1
+  hardest: "5.4"
+  log:
+    - { grade: "5.4", pitches: 2, led: [1], how: flash }
+  photos:
+    - photo: "IMG_1064"
+      alt: "A climber in silhouette above the Columbia River"
+
+- id: "2026-08-23-south"
+  dates: ["2026-08-23"]
+  kind: alpine-rock
+  place: south
+  route: "South Route"
+  summit: true
+  miles: 12.3
+  feet: 4900
+  time: "8 hours"
+  photos:
+    - photo: "IMG_1027"
+      alt: "North and Middle Sister seen from the summit of South Sister"
+    - photo: "IMG_0983"
+      alt: "A pale trail winding towards South Sister as the first light reaches it"
+    - photo: "IMG_0978"
+      alt: "A lake under a yellow sky, with a dark peak on the horizon"
+
+- id: "2026-07-26-ingalls"
+  dates: ["2026-07-26"]
+  kind: alpine-rock
+  place: ingalls
+  route: "South Ridge"
+  summit: true
+  miles: 16.2
+  feet: 4000
+  time: "2 days"
+  photos:
+    - photo: "IMG_0804"
+      alt: "The sun rising beside a dark peak above a small lake"
+    - photo: "IMG_0771"
+      alt: "An orange tent on rock below a jagged peak"
+    - photo: "IMG_0808"
+      alt: "Looking along a rocky summit ridge to brown and green mountains"
+    - photo: "IMG_0762"
+      alt: "A jagged grey mountain under heavy clouds"
+
+- id: "2026-07-11-eagle"
+  dates: ["2026-07-11"]
+  kind: alpine-rock
+  place: eagle
+  summit: true
+  miles: 24.9
+  feet: 4100
+  time: "2 days"
+  photos:
+    - photo: "IMG_0586"
+      alt: "A dirt trail through a green meadow towards a snowy peak"
+    - photo: "IMG_0637"
+      alt: "A steep blue mountain above a lake and granite slopes"
+    - photo: "IMG_0649"
+      alt: "A hiker in an orange jacket on a summit, holding a small banner"
+
+- id: "2026-06-20-rainier"
+  dates: ["2026-06-20"]
+  kind: alpine-snow
+  place: rainier
+  route: "Emmons Route"
+  summit: true
+  miles: 17.5
+  feet: 10000
+  time: "3 days"
+  photos:
+    - photo: "IMG_0466"
+      alt: "A line of climbers on a snow slope high above dark ridges"
+    - photo: "IMG_0464"
+      alt: "Tents scattered on a glacier below a snowy dome"
+    - photo: "IMG_0432"
+      alt: "Snow slopes and dark rock below a sky of small clouds"
+
+- id: "2026-05-30-smith"
+  dates: ["2026-05-30", "2026-05-31"]
+  kind: cragging-rock
+  place: smith
+  routes: 8
+  hardest: "5.9"
+  log:
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.7", led: true, how: flash }
+    - { grade: "5.8", led: true, how: redpoint }
+    - { grade: "5.9", led: true, how: fell }
+    - { grade: "5.9", how: redpoint }
+  photos:
+    - photo: "A7405850"
+      alt: "A dark rock spire above a river bend"
+    - photo: "A7405854"
+      alt: "A climber in a green helmet on an orange rock face"
+    - photo: "A7405862"
+      alt: "A river bending between green banks, seen from above"
+    - photo: "IMG_5066"
+      alt: "A climber reaching up a golden rock face"
+
+- id: "2026-05-24-dome"
+  dates: ["2026-05-24"]
+  kind: cragging-rock
+  place: dome
+  routes: 3
+  hardest: "5.7+"
+  log:
+    - { grade: "5.6", pitches: 2, led: [1], how: onsight }
+    - { grade: "5.7", led: true, how: redpoint }
+    - { grade: "5.7+", how: onsight }
+  photos:
+    - photo: "IMG_0148"
+      alt: "Mt. Hood above dark forest"
+    - photo: "IMG_0147"
+      alt: "A rope running up a dark rock dome under blue sky"
+
+- id: "2026-05-23-wolf"
+  dates: ["2026-05-23"]
+  kind: cragging-rock
+  place: wolf
+  routes: 1
+  hardest: "5.9+"
+  log:
+    - { grade: "5.9+", pitches: 8, led: [2, 4], how: [flash, flash, redpoint, flash, flash, flash, flash, flash] }
+  photos:
+    - photo: "IMG_1576"
+      alt: "A climber on the edge of a dark cliff against blue sky"
+      credit: "Noel Tavan"
+    - photo: "C6E85E58-4EB1-4BEC-8545-55221F2095BF"
+      alt: "Forest ridges in evening light, with one person at the edge of the rock"
+      credit: "Noel Tavan"
+    - photo: "IMG_1624"
+      alt: "Two climbers on pale rock high above the forest"
+      credit: "Noel Tavan"
+
+- id: "2026-05-03-hood"
+  dates: ["2026-05-03"]
+  kind: alpine-snow
+  place: hood
+  route: "Up Leuthold Couloir, down the South Route"
+  summit: true
+  miles: 7.8
+  feet: 5600
+  time: "14 h 9 min"
+  photos:
+    - photo: "IMG_0058"
+      alt: "Headlamps climbing a dark snow slope below a moonlit ridge"
+    - photo: "IMG_4474"
+      alt: "Climbers in a line up an icy gully"
+      credit: "Nicole Becker"
+    - photo: "IMG_3426"
+      alt: "A climber on a wide snow slope high above dark forest and snowy ridges"
+      credit: "Shari Williamson"
+
+- id: "2026-04-05-beacon"
+  dates: ["2026-04-05"]
+  kind: cragging-rock
+  place: beacon
+  routes: 1
+  hardest: "5.8"
+  log:
+    - { grade: "5.8", pitches: 2, led: true, how: flash }
+  photos:
+    - photo: "IMG_9873"
+      alt: "A climber leading a slab of grey, lichen-covered rock, with a pink rope running down to the camera"
+      credit: "Noel Tavan"
+
+- id: "2025-11-15-smith"
+  dates: ["2025-11-15", "2025-11-16"]
+  kind: cragging-rock
+  place: smith
+  routes: 11
+  hardest: "5.9"
+  log:
+    - { grade: "5.4", how: flash }
+    - { grade: "5.5", led: true, how: flash }
+    - { grade: "5.5", how: flash }
+    - { grade: "5.6", led: true, how: flash }
+    - { grade: "5.7", pitches: 2, led: [1], how: flash }
+    - { grade: "5.7", how: flash }
+    - { grade: "5.8", how: flash }
+    - { grade: "5.8", how: flash }
+    - { grade: "5.9", how: flash }
+    - { grade: "5.9", how: flash }
+    - { grade: "5.9", how: redpoint }
+  photos:
+    - photo: "IMG_9003"
+      alt: "Red cliffs lit orange by low sun"
+    - photo: "IMG_9021"
+      alt: "A river curving below tall cliffs"
+
+- id: "2025-11-08-smith"
+  dates: ["2025-11-08", "2025-11-09"]
+  kind: cragging-rock
+  place: smith
+  routes: 4
+  hardest: "5.8"
+  log:
+    - { grade: "5.6", how: flash }
+    - { grade: "5.7", pitches: 5, led: [2, 4], how: flash }
+    - { grade: "5.7", how: flash }
+    - { grade: "5.8", pitches: 3, led: [2], how: flash }
+  photos:
+    - photo: "IMG_8941"
+      alt: "Monkey Face, a rock tower with a square head, above a river"
+    - photo: "IMG_6118"
+      alt: "A climber in a white helmet on a dark, streaked rock wall"
+      credit: "Noel Tavan"
+    - photo: "IMG_8964"
+      alt: "The top of a rock tower, with a white volcano on the horizon"
+    - photo: "IMG_8929"
+      alt: "Carabiners on a harness, with a river far below"
+    - photo: "IMG_6889"
+      alt: "A climber on a rope at the edge of an orange cliff"
+      credit: "Katie Rinker"
+    - photo: "IMG_8913"
+      alt: "Cliffs above a river, with farmland behind and a volcano on the horizon"
+
+- id: "2025-08-31-middle"
+  dates: ["2025-08-31"]
+  kind: alpine-rock
+  place: middle
+  route: "North Ridge"
+  summit: true
+  miles: 7.3
+  feet: 3400
+  time: "7 h 37 min"
+  photos:
+    - photo: "IMG_8560"
+      alt: "A snow-streaked volcano seen across a red slope"
+    - photo: "IMG_4986"
+      alt: "A climber standing on dark boulders with a jagged peak behind"
+      credit: "John Seabourne"
+
+- id: "2025-08-30-north"
+  dates: ["2025-08-30"]
+  kind: alpine-rock
+  place: north
+  route: "South Ridge"
+  summit: true
+  miles: 6.4
+  feet: 3400
+  time: "10 h 15 min"
+  photos:
+    - photo: "IMG_8546"
+      alt: "Two climbers scrambling below a rocky ridge, with two volcanoes behind"
+    - photo: "IMG_4215"
+      alt: "Four climbers on a dark ridge, one with arms raised, in front of a hazy peak"
+      credit: "Michael Schoenheit"
+
+- id: "2025-08-17-santiam"
+  dates: ["2025-08-17"]
+  kind: cragging-rock
+  place: santiam
+  routes: 1
+  hardest: "5.6"
+  log:
+    - { grade: "5.6", pitches: 3, how: flash }
+  photos:
+    - photo: "PXL_20250817_165130543"
+      alt: "A climber in blue near the top of a rock, forest behind"
+      credit: "Noel Tavan"
+
+- id: "2025-08-03-jack"
+  dates: ["2025-08-03"]
+  kind: alpine-rock
+  place: jack
+  route: "South Ridge"
+  summit: true
+  miles: 13.1
+  feet: 3000
+  time: "12 h 51 min"
+  photos:
+    - photo: "IMG_8340"
+      alt: "A dark cone against a yellow sunrise, with a lake in the forest below"
+    - photo: "IMG_8348"
+      alt: "Lakes in dark forest, with snowy volcanoes on the horizon"
+
+- id: "2025-08-02-washington"
+  dates: ["2025-08-02"]
+  kind: alpine-rock
+  place: washington
+  route: "North Ridge"
+  summit: true
+  miles: 11.5
+  feet: 3200
+  time: "13 h 45 min"
+  photos:
+    - photo: "IMG_8338"
+      alt: "Two jagged peaks on the horizon under one white cloud"
+
+- id: "2025-07-27-snoq"
+  dates: ["2025-07-27"]
+  kind: race
+  place: snoq
+  title: "Jack and Jill"
+  half_marathon: "1:43"
+  photos:
+    - photo: "IMG_8267_jpg"
+      alt: "A runner holding up a finisher’s medal"
+
+- id: "2025-07-20-adams"
+  dates: ["2025-07-20"]
+  kind: alpine-snow
+  place: adams
+  route: "South Route"
+  summit: true
+  miles: 11.9
+  feet: 6700
+  time: "2 days"
+  photos:
+    - photo: "IMG_8205"
+      alt: "A volcano lit orange, far off above dark haze"
+    - photo: "IMG_8206"
+      alt: "The shadow of Mt. Adams on an orange horizon"
+    - photo: "IMG_6502"
+      alt: "A climber on a snow slope under a pink and violet sky"
+      credit: "Trevor Wichman"
+
+- id: "2025-06-08-unicorn"
+  dates: ["2025-06-08"]
+  kind: alpine-rock
+  place: unicorn
+  route: "Open Book, from Snow Lake"
+  summit: true
+  photos:
+    - photo: "IMG_6467"
+      alt: "A climber on a rope beside a snow patch"
+      credit: "Nicole Becker"
+
+- id: "2025-06-07-castle"
+  dates: ["2025-06-07"]
+  kind: alpine-rock
+  place: castle
+  route: "South-east face, then East Ridge"
+  summit: true
+  miles: 3.1
+  feet: 1900
+  time: "13 h 36 min"
+  photos:
+    - photo: "IMG_7779_jpg"
+      alt: "A climber sitting on a rock in front of a glaciated volcano"
+    - photo: "A7405136"
+      alt: "A climber in a white helmet on dark, broken rock with snow above"
+    - photo: "IMG_7764"
+      alt: "A small blue lake in a snowy valley, seen from high on a ridge"
+    - photo: "A7405019"
+      alt: "A white volcano above blue ridges"
+
+- id: "2025-06-01-hood"
+  dates: ["2025-06-01"]
+  kind: alpine-snow
+  place: hood
+  route: "Up the Sunshine Route, down the South Side"
+  summit: true
+  miles: 10.3
+  feet: 7400
+  time: "2 days"
+  photos:
+    - photo: "IMG_6199"
+      alt: "Climbers in red jackets coming up a steep snow slope, far above the valleys"
+      credit: "Nicole Becker"
+    - photo: "IMG_6141"
+      alt: "Two climbers on a rope walking up to the north side of Mt. Hood"
+      credit: "Nicole Becker"
+    - photo: "IMG_20250601_100710639"
+      alt: "Three climbers crossing a bright snow slope"
+      credit: "Julio Castillo"
+
+- id: "2025-05-25-rainier"
+  dates: ["2025-05-25"]
+  kind: alpine-snow
+  place: rainier
+  route: "Kautz Glacier"
+  summit: false
+  photos:
+    - photo: "IMG_7662"
+      alt: "Orange tents on snow beside a large boulder, with a volcano on the horizon"
+    - photo: "IMG_7682"
+      alt: "Ridges fading into an orange sunset above a snow slope"
+    - photo: "IMG_7684"
+      alt: "Climbers with packs crossing a snow field below snowy ridges"
+    - photo: "IMG_7647"
+      alt: "Footprints across fresh snow towards rocky peaks"
+
+- id: "2025-05-11-hood"
+  dates: ["2025-05-11"]
+  kind: alpine-snow
+  place: hood
+  route: "South Route"
+  summit: false
+  miles: 4.4
+  feet: 2600
+  time: "4 h 13 min"
+
+- id: "2025-04-24-rooster"
+  dates: ["2025-04-24"]
+  kind: cragging-rock
+  place: rooster
+  routes: 1
+  hardest: "5.4"
+  log:
+    - { grade: "5.4", pitches: 2, how: [redpoint, flash] }
+  photos:
+    - photo: "IMG_7472"
+      alt: "A climber high on a dark, blocky rock face, with a green and a blue rope running down from them"
+
+- id: "2025-03-16-portland"
+  dates: ["2025-03-16"]
+  kind: race
+  place: portland
+  title: "Shamrock"
+  half_marathon: "1:59"
+  photos:
+    - photo: "IMG_7077_jpg"
+      alt: "A runner with a medal under a green finish arch"
+
+- id: "2024-07-21-adams"
+  dates: ["2024-07-21"]
+  kind: alpine-snow
+  place: adams
+  route: "South Route"
+  summit: true
+  photos:
+    - photo: "IMG_5280"
+      alt: "An orange tent on dark rock above a sea of haze at sunset"
+    - photo: "IMG_5292"
+      alt: "A small orange moon above a black ridge"
+
+- id: "2024-05-12-hood"
+  dates: ["2024-05-12"]
+  kind: alpine-snow
+  place: hood
+  route: "South Route"
+  summit: true
+  photos:
+    - photo: "IMG_4665"
+      alt: "The triangular shadow of Mt. Hood at sunrise"
+    - photo: "IMG_4660"
+      alt: "Climbers below an opening in the snow, inside a ring of icy peaks"
+    - photo: "IMG_5379"
+      alt: "Climbers in a line up a frosted ridge, with the sun behind"
+      credit: "Nicole Becker"

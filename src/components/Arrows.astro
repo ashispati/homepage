@@ -1,0 +1,65 @@
+---
+// The see-through "back 1 / 4 next" control of a photo. Where it goes is up to what it is in.
+import Icon from './Icon.astro';
+interface Props {
+  label: string;
+  count: number;
+  tone?: 'dark' | 'white';
+  /** What one of these is called when read aloud. */
+  noun?: string;
+  live?: boolean;
+}
+const { label, count, tone = 'dark', noun = 'photo', live = true } = Astro.props;
+---
+
+<div class:list={['arrows', { white: tone === 'white' }]} role="group" aria-label={label}>
+  <button type="button" data-step="-1" aria-label={`Previous ${noun}`}><Icon name="back" /></button>
+  <span data-count aria-live={live ? 'polite' : undefined} aria-hidden={live ? undefined : 'true'}>1 / {count}</span>
+  <button type="button" data-step="1" aria-label={`Next ${noun}`}><Icon name="next" /></button>
+</div>
+
+<style is:global>
+  .arrows {
+    position: relative; /* above the photo */
+    display: flex;
+    align-items: center;
+    border-radius: 22px;
+    background: #ffffff40;
+    color: var(--ink);
+    font-size: var(--size-small);
+    font-weight: 500;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .arrows.white {
+    background: #14181c40;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .arrows:hover {
+      background: #ffffff80;
+    }
+    .arrows.white:hover {
+      background: #14181c80;
+    }
+  }
+  .arrows button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+  }
+  .arrows button:focus-visible {
+    border-radius: 50%;
+    outline-color: currentColor;
+    outline-offset: -5px;
+  }
+  .arrows span {
+    min-width: 2.4em;
+    text-align: center;
+  }
+</style>

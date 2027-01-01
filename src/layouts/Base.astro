@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import { contact, menu, site } from '../data/site';
+import { to } from '../lib/text';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The Home page carries the name itself, so its menu leaves it out. */
+  home?: boolean;
+}
+
+const { title, description = site.description, home = false } = Astro.props;
+const heading = title ? `${title} · ${site.name}` : site.name;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{heading}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href={to('/favicon.ico')} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href={to('/favicon.png')} sizes="192x192" />
+    <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <Font cssVariable="--font-goudy" preload />
+    <Font cssVariable="--font-alegreya" preload={[{ weight: 400, style: 'normal' }]} />
+    <slot name="head" />
+  </head>
+  <body>
+    <nav aria-label="Main" class:list={{ home }}>
+      {!home && <a class="act reach name" href={to('/')}>{site.name}</a>}
+      {
+        menu.map(({ label, href }) => (
+          <a class="act reach" href={to(href)} aria-current={Astro.url.pathname.startsWith(to(href)) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <slot />
+    <footer>
+      <h2>Say hello</h2>
+      <p>
+        {
+          contact.map(({ label, icon, href }) => {
+            // email opens the visitor's mail program, which would leave an empty tab behind
+            const tab = href.startsWith('http');
+            return (
+              <a href={href} aria-label={tab ? `${label} (opens in a new tab)` : label} title={label} target={tab ? '_blank' : undefined} rel={tab ? 'noopener' : undefined}>
+                <Icon name={icon} />
+              </a>
+            );
+          })
+        }
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 32px;
+    padding: 14px var(--margin) 0;
+  }
+  nav.home {
+    justify-content: flex-end;
+  }
+  .name {
+    margin-right: auto;
+    font: 400 25px/1 var(--goudy);
+    word-spacing: 0;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 60px;
+    padding: 64px var(--margin) 72px;
+  }
+  footer p {
+    display: flex;
+    gap: 14px;
+    margin: 0 -9px; /* so that the icons, not the room around them, line up with the page */
+  }
+  footer a {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    color: inherit;
+  }
+
+  @media (max-width: 760px) {
+    nav,
+    nav.home {
+      justify-content: space-between;
+      gap: 0 8px;
+      padding-top: 8px;
+    }
+    .name {
+      flex: 1 0 100%;
+      padding-top: 4px;
+    }
+    footer {
+      padding-block: 56px 64px;
+    }
+  }
+</style>

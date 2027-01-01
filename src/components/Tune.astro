@@ -1,0 +1,536 @@
+---
+// One tune, and what each area does with it. What goes in is on the left, what comes out on the right:
+// sound becomes notes, beats, sections and chords; a prompt and its settings become notes and then sound; sound becomes pitch and then scores.
+// All of it is one row of strokes, which move when another area is picked.
+import { chords, contour, GAP, span, strokes, type Sheet } from '../lib/tune';
+import { clamp, round } from '../lib/numbers';
+import { inline } from '../lib/text';
+
+interface Props {
+  areas: { title: string; text: string }[];
+}
+const { areas } = Astro.props;
+const ways = ['hear', 'make', 'judge'];
+const PROMPT = '“A folk tune in D major”';
+// one chord for each bar that is filled in; the notes there fit them
+const SEQUENCE = ['D', 'Bm', 'A', 'D'];
+// where the handles are: as in the tune itself, 23 notes in 32 half beats and 14 semitones of two octaves
+const settings = [
+  { name: 'Note density', value: 0.72 },
+  { name: 'Pitch range', value: 0.58 },
+];
+// made up
+const scores = [
+  { name: 'Musicality', value: 7.8 },
+  { name: 'Pitch', value: 6.5 },
+  { name: 'Rhythm', value: 8.4 },
+  { name: 'Tone', value: 7.1 },
+];
+
+/** Phones show fewer bars. `cut` is the beat where the notes begin after the prompt. */
+const sizes: (Sheet & { name: string; cut: number })[] = [
+  { name: 'on-larger', from: 0, to: 64, cut: 20, heard: [22, 37], sung: [66, 84], take: { stroke: 88, beat: 16, length: 12, wide: 0.21 } },
+  { name: 'on-phones', from: 12, to: 48, cut: 22, heard: [20, 36], sung: [78, 92], take: { stroke: 50, beat: 16, length: 6, wide: 0.15 } },
+];
+const sheets = sizes.map((s) => ({
+  ...s,
+  all: strokes(s),
+  take: span(s),
+  lines: contour(s),
+  /** From one beat to another, a little less so that there is a gap to the next one. */
+  place: (a: number, b: number) => {
+    const x = (beat: number) => ((clamp(beat, s.from, s.to) - s.from) / (s.to - s.from)) * 100;
+    return `left: ${x(a)}%; width: calc(${x(b) - x(a)}% - 3px)`;
+  },
+}));
+const parts = [0, 16, 32, 48];
+const part = (beat: number) => (beat < 32 ? 'A' : 'B');
+// the strokes stand from 6 to 90 hundredths above the bottom and are 10 tall
+const path = (points: { x: number; height: number }[]) => `M${points.map((p) => `${p.x} ${round(89 - p.height * 84, 1)}`).join('L')}`;
+---
+
+<div class="areas" data-way="hear" data-first>
+  <div class="all">
+    <div class="page stop">
+      <div class="held">
+        <div class="figure" aria-hidden="true">
+          {
+            sheets.map(({ name, to, cut, all, take, lines, place }) => (
+              <div class={`sheet ${name}`} style={`--n: ${all.length}`}>
+                <div class="above">
+                  <div class="of hear">
+                    {parts
+                      .filter((b) => b < to)
+                      .map((b) => (
+                        <span class={part(b)} style={place(b, b + 16)}>
+                          {part(b)}
+                        </span>
+                      ))}
+                  </div>
+                  <div class="of make">
+                    <span class="new" style={place(...GAP)}>
+                      Inpainted
+                    </span>
+                  </div>
+                  <div class="of judge">
+                    <span class="B" style={`left: ${take.left}%; width: ${take.width}%`}>
+                      Pitch contour
+                    </span>
+                  </div>
+                </div>
+                <div class="stage">
+                  <div class="of hear">
+                    {all
+                      .filter((s) => s.beat % 1 === 0 && s.heard > 0)
+                      .map((s) => (
+                        <b class:list={{ bar: s.beat % 4 === 0 }} style={`left: ${s.x}%; opacity: ${s.heard}`} />
+                      ))}
+                  </div>
+                  {all.map((s) => (
+                    <i
+                      class:list={[
+                        part(s.beat),
+                        {
+                          a: s.was.first,
+                          z: s.was.last,
+                          a2: s.now.first,
+                          z2: s.now.last,
+                          a3: s.read?.first,
+                          z3: s.read?.last,
+                          made: s.beat >= GAP[0] && s.beat < GAP[1],
+                          cut: s.beat < cut,
+                          end: !s.read,
+                        },
+                      ]}
+                      style={`--x:${s.x};--l:${s.loud};--p:${s.was.height};--q:${s.now.height};--o:${s.read?.height ?? 0.5};--h:${s.heard};--g:${s.sung}`}
+                    />
+                  ))}
+                  <svg class="of judge" viewBox="0 0 1000 100" preserveAspectRatio="none" style={`left: ${take.left}%; width: ${take.width}%`}>
+                    {[false, true].map((off) => (
+                      <path class:list={{ off }} d={lines.filter((l) => l.off === off).map((l) => path(l.points)).join('')} />
+                    ))}
+                  </svg>
+                </div>
+                <div class="below of hear">
+                  {chords.slice(0, -1).map(([beat, chord], i) => beat < to && (
+                    <span style={place(beat, chords[i + 1][0])}>{chord}</span>
+                  ))}
+                </div>
+                <div class="caption panel of make">
+                  <p>{PROMPT}</p>
+                  <div class="chords">
+                    {SEQUENCE.map((c) => (
+                      <span>{c}</span>
+                    ))}
+                  </div>
+                  {settings.map((s) => (
+                    <div class="setting">
+                      {s.name}
+                      <em style={`--v: ${s.value}`} />
+                    </div>
+                  ))}
+                </div>
+                <div class="caption panel of judge">
+                  {scores.map((s) => (
+                    <div class="score">
+                      <span>{s.name}</span>
+                      <span>{s.value}</span>
+                      <em style={`--v: ${s.value / 10}`} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="ways">
+          {
+            areas.map((area, i) => (
+              <section>
+                <h2>
+                  <button type="button" class="choice" data-to={ways[i]} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    {area.title}
+                  </button>
+                </h2>
+                <p set:html={inline(area.text)} />
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <div class="rest"><slot /></div>
+  </div>
+</div>
+
+<script>
+  import { tune } from '../scripts/tune';
+  tune(document.querySelector('.areas')!);
+</script>
+
+<style>
+  /* what belongs to one area only */
+  .of {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  [data-way='hear'] .hear,
+  [data-way='make'] .make,
+  [data-way='judge'] .judge {
+    opacity: 1;
+    transition: opacity 0.6s 0.4s;
+  }
+  .sheet {
+    position: relative;
+  }
+  .above {
+    position: relative;
+    height: 34px;
+    font-size: var(--size-medium);
+    line-height: 1.2;
+  }
+  .above span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-bottom: 3px solid var(--stone);
+    white-space: nowrap;
+  }
+  .above .B {
+    border-color: var(--deep);
+  }
+  .above .new {
+    border-color: var(--orange);
+  }
+  .stage {
+    position: relative;
+    height: clamp(160px, calc(16 * var(--u)), 262px);
+    margin-top: 12px;
+  }
+  b {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    height: 7px;
+    background: var(--soft);
+  }
+  .bar {
+    top: 0;
+    height: auto;
+    background: var(--line);
+  }
+
+  .below {
+    position: relative;
+    height: 32px;
+    margin-top: 4px;
+    font-size: var(--size-medium);
+    line-height: 1.2;
+  }
+  .below span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    padding-top: 5px;
+    border-top: 3px solid var(--line);
+  }
+
+  /* --k is how far a stroke has turned from sound (0) into something else (1). There it is --t tall and --y above the bottom, in hundredths. */
+  .stage i {
+    --k: var(--h);
+    --y: calc(6 + var(--p) * 84);
+    --t: 10;
+    --w: 1.3;
+    --slot: calc(100% / var(--n));
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    bottom: calc(((1 - var(--k)) * (50 - var(--l) * 48) + var(--k) * var(--y)) * 1%);
+    width: calc(var(--slot) * (0.58 + (var(--w) - 0.58) * var(--k)));
+    height: calc(((1 - var(--k)) * var(--l) * 96 + var(--k) * var(--t)) * 1%);
+    border-radius: calc(2px * (1 - var(--k)));
+    background: var(--stone);
+    transition: 0.8s var(--draw) calc(var(--x) * 6ms);
+    transition-property: left, bottom, width, height, opacity, background-color;
+  }
+  [data-way='hear'] .a,
+  [data-way='make'] .a2,
+  [data-way='judge'] .a3 {
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+  }
+  [data-way='hear'] .z,
+  [data-way='make'] .z2,
+  [data-way='judge'] .z3 {
+    --w: 0.7;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
+  [data-way='hear'] i.B {
+    background: var(--deep);
+  }
+
+  [data-way='make'] i {
+    --k: var(--g);
+    --y: calc(6 + var(--q) * 84);
+  }
+  [data-way='make'] .made {
+    background: var(--orange);
+  }
+  /* the sound dies away where the prompt comes, and after the passage that was played */
+  [data-way='make'] .cut,
+  [data-way='judge'] .end {
+    bottom: 50%;
+    height: 0;
+    opacity: 0;
+    transition-duration: 0.4s;
+  }
+
+  /* what was written, pale, and over it what was played */
+  [data-way='judge'] i {
+    --y: calc(6 + var(--o) * 84);
+    background: color-mix(in srgb, #d3e0e7 calc(var(--k) * 100%), var(--stone));
+  }
+  svg.of {
+    right: auto;
+    height: 100%;
+    overflow: visible;
+    clip-path: inset(-20% 100% -20% -1%);
+    transition:
+      opacity 0.3s,
+      clip-path 0s 0.3s;
+  }
+  [data-way='judge'] svg.of {
+    clip-path: inset(-20% -1% -20% -1%);
+    transition: clip-path 1s 0.8s cubic-bezier(0.4, 0.1, 0.5, 1);
+  }
+  path {
+    fill: none;
+    stroke: var(--deep);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .off {
+    stroke: var(--orange);
+  }
+
+  /* what goes in, on the left, or the scores that come out, on the right */
+  .panel {
+    top: 46px;
+    right: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    width: 25%;
+    line-height: 1.25;
+  }
+  .panel.judge {
+    right: 0;
+    left: auto;
+    width: 23%;
+  }
+  [data-way='judge'] .panel.judge {
+    transition-delay: 1.3s;
+  }
+  .panel p {
+    color: var(--ink);
+    font-size: var(--size-medium);
+  }
+  .chords {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-right: 1px solid var(--line);
+    color: var(--ink);
+    font-size: var(--size-medium);
+  }
+  .chords span {
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+  .score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .score span:first-child {
+    color: var(--ink);
+    font-size: var(--size-medium);
+  }
+  em {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 3px;
+    margin: 10px 0 5px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .setting em::after {
+    position: absolute;
+    top: -5px;
+    left: calc(var(--v) * 100%);
+    width: 13px;
+    height: 13px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: var(--deep);
+    content: '';
+  }
+  .score em {
+    height: 5px;
+    margin: 6px 0 0;
+    border-radius: 3px;
+    background: var(--pale);
+  }
+  .score em::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 3px;
+    background: var(--deep);
+    transition: width 0s 0.3s;
+    content: '';
+  }
+  [data-way='judge'] .score em::after {
+    width: calc(var(--v) * 100%);
+    transition: width 0.8s 1.5s var(--draw);
+  }
+  /* when the page opens, all of it is sound first */
+  [data-first] i {
+    animation: listen 0.9s var(--draw) calc(0.5s + var(--x) * 10ms) backwards;
+  }
+  [data-first] .hear {
+    animation: appear 0.9s 1s backwards;
+  }
+  @keyframes listen {
+    from {
+      bottom: calc((50 - var(--l) * 48) * 1%);
+      width: calc(var(--slot) * 0.58);
+      height: calc(var(--l) * 96%);
+      background: var(--stone);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(4.4 * var(--u));
+    padding-top: calc(2.6 * var(--u));
+  }
+  h2 {
+    padding-bottom: 8px;
+    font-size: var(--size-sub);
+    text-wrap: balance;
+  }
+  button {
+    text-align: left;
+  }
+  .ways p {
+    max-width: 27em;
+    font-size: var(--size-medium);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 760px) {
+    path {
+      stroke-width: 2;
+    }
+    /* there is no room for all of it */
+    .setting:last-child,
+    .score span + span {
+      display: none;
+    }
+    .panel.judge {
+      width: 27%;
+    }
+    .chords {
+      display: flex;
+      font-size: var(--size-small);
+    }
+    .chords span {
+      flex: auto;
+      padding: 0 2px;
+      text-align: center;
+    }
+    .figure {
+      padding-top: 14px;
+    }
+    .ways {
+      display: block;
+      padding-top: 20px;
+    }
+    section {
+      padding-bottom: 22px;
+    }
+  }
+
+  /* Scrolling goes from one area to the next, while the figure is held still. Where the window is too low (.loose), it isn't. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* the texts not in focus, as on the About page */
+    section {
+      transition: opacity 0.35s;
+    }
+    .live:not(.loose) section:has([aria-pressed='false']):not(:has(:hover, :focus-visible)) {
+      opacity: 0.25;
+    }
+    .live:not(.loose) [aria-pressed='false']:not(:hover) {
+      color: inherit;
+    }
+  }
+  /* larger screens: the figure and its texts are held */
+  @media (width > 760px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .areas:not(.loose) .held {
+      position: sticky;
+      top: calc((100svh - var(--height, 520px)) / 2);
+    }
+    .areas:not(.loose) .stop::after {
+      display: block;
+      height: clamp(600px, 100svh, 1000px);
+      content: '';
+    }
+  }
+  /* Phones: everything from the figure on is held, the rest of the page too, or it would leave a gap below the texts.
+     The script moves the texts and the rest up, and stops them while a text is right below the figure. */
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .areas:not(.loose) .all {
+      position: sticky;
+      top: 0;
+    }
+    .areas:not(.loose)::after {
+      display: block;
+      height: max(clamp(600px, 100svh, 1000px), var(--up, 0px) + 360px);
+      content: '';
+    }
+    .areas:not(.loose) .held {
+      display: flow-root;
+    }
+    .areas:not(.loose) .ways {
+      margin-bottom: calc(-1 * var(--up, 0px));
+    }
+    .areas:not(.loose) :is(.ways, .rest) {
+      will-change: transform;
+    }
+    /* the texts go out of sight behind the figure, softly */
+    .areas:not(.loose) .figure {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+    }
+    .areas:not(.loose) .figure::after {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      height: 18px;
+      background: linear-gradient(#fff, rgb(255 255 255 / 0));
+      content: '';
+    }
+  }
+</style>

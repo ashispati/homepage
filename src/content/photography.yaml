@@ -1,0 +1,632 @@
+# The Photography page. The photos hang on one wall, in the order they are listed here.
+
+# Two small word clouds filter the wall, and both are made from the photos below, so there is no list to keep:
+# - subjects: every word used in "tags"
+# - places: the last part of every "location", so "Crater Lake, Oregon" counts for Oregon
+# The more photos a word has, the larger it is. A visitor can pick one subject and one place.
+
+# Places that get a word of their own as well. If they hold every photo of a country, the country is left out:
+# all of Italy is the Dolomites, so the cloud says Dolomites.
+places: [Portland, Dolomites]
+
+# Not on the page: what search engines and link previews show.
+description: "Mountains, waterfalls, the coast, flora and fauna, from Portland (and Oregon), Iceland, Finland, the Dolomites and Croatia."
+
+# "photo" is the name of the photo on the site. "original" is its file in ../photography_originals, without the ending;
+# it can be left out if the names are the same. After adding a photo, run: npm run photos
+# "alt" describes the photo for people who can't see it.
+# "tags" can hold any number of subjects. Use the same words as the other photos where they fit: a new word, or a
+# misspelt one, turns up in the cloud. Places don't go here. In use so far:
+#   mountains, snow, forest, water, coast, lakes, rivers, waterfalls, skies, sunrise, sunset, night, fog,
+#   cities, bridges, boats, flora, fauna, birds
+# The page shows "location" and "date". If one of them is empty, it shows only the other. Write months in full: the page
+# shortens them, so "September 2023" is shown as "Sep 2023".
+# "caption" is only kept here, and is not shown anywhere.
+photos:
+  - photo: iceland-whale
+    original: A7401223
+    tags: [fauna, water]
+    caption: "The moment from my Iceland trip"
+    location: "Húsavík, Iceland"
+    date: "September 2023"
+    alt: "A humpback whale leaping from a grey sea"
+
+  - photo: basalt-waterfall
+    original: A7405609
+    tags: [waterfalls, water, forest]
+    caption: "Falling for the Toketee falls !!"
+    location: "Toketee Falls, Oregon"
+    date: "August 2025"
+    alt: "A waterfall dropping between basalt columns into a green pool"
+
+  - photo: mt-hood-dusk
+    original: A7402081
+    tags: [mountains, snow, skies, sunset, cities, bridges]
+    caption: "Mt. Hood towering over the Portland skyline"
+    location: "Portland, Oregon"
+    date: "January 2024"
+    alt: "Mt. Hood glowing pink above dark hills"
+
+  - photo: camellia
+    original: A7402088
+    tags: [flora]
+    caption: ""
+    location: "Seattle, Washington"
+    date: "March 2024"
+    alt: "A white camellia against near-black leaves"
+
+  - photo: dubrovnik
+    original: A7406243
+    tags: [coast, water, cities]
+    caption: "Surreal view of Dubrovnik"
+    location: "Dubrovnik, Croatia"
+    date: "June 2026"
+    alt: "A band of red roofs beside a dark blue sea, behind yellow flowers"
+
+  - photo: crater-lake
+    original: A7405543
+    tags: [mountains, water, lakes, fog]
+    caption: "Peace and calm at Crater Lake"
+    location: "Crater Lake, Oregon"
+    date: "August 2025"
+    alt: "A cone-shaped island in the still blue water of Crater Lake"
+
+  - photo: chickadee
+    original: A7405767
+    tags: [fauna, birds]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2026"
+    alt: "A chickadee perched on the end of a metal post"
+
+  - photo: portland-fog
+    original: A7401529
+    tags: [cities, fog]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "October 2023"
+    alt: "A clock tower rising out of golden fog"
+
+  - photo: northern-lights
+    original: A7402400
+    tags: [mountains, skies, night]
+    caption: "Northern lights over Mt. Hood"
+    location: "Portland, Oregon"
+    date: "May 2024"
+    alt: "Green and violet northern lights above a small, distant Mt. Hood"
+
+  - photo: iceland-waterfall
+    original: A7401048
+    tags: [waterfalls, water]
+    caption: "The breathtaking Hengifoss"
+    location: "Hengifoss, Iceland"
+    date: "September 2023"
+    alt: "A tall waterfall over dark cliffs banded with red, behind yellow grass"
+
+  - photo: swans
+    original: A7406358
+    tags: [fauna, birds, water]
+    caption: "A swan couple basking in the sun"
+    location: "Suomenlinna, Finland"
+    date: "June 2026"
+    alt: "Two swans on dark rippled water"
+
+  - photo: dolomites
+    original: A7403716
+    tags: [mountains, forest]
+    caption: "The iconic jagged peaks of the Dolomites"
+    location: "Dolomites, Italy"
+    date: "September 2024"
+    alt: "Jagged Dolomite peaks above dark forest"
+
+  - photo: butterfly
+    original: A7405366
+    tags: [fauna, flora]
+    caption: ""
+    location: "Metolius River Trail, Oregon"
+    date: "June 2025"
+    alt: "A black, white and red butterfly on small white flowers"
+
+  - photo: coast-dusk
+    original: 2F193464-38EA-4B46-B13A-B39DB85008BC
+    tags: [coast, water, skies, sunset]
+    caption: "A cute couple enjoying a walk"
+    location: "California"
+    date: "November 2024"
+    alt: "Two people walking on a wide dark beach under a band of orange sky"
+
+  - photo: peyto-lake
+    original: A7400462
+    tags: [mountains, water, lakes]
+    caption: ""
+    location: "Peyto Lake, Canada"
+    date: "July 2023"
+    alt: "A turquoise lake below a rocky mountain"
+
+  - photo: iceland-horses
+    original: A7401498
+    tags: [fauna]
+    caption: ""
+    location: "Iceland"
+    date: "September 2023"
+    alt: "Four horses standing side by side in a meadow"
+
+  - photo: union-station-magnolia
+    original: 86E9FF3B-5ADE-4D81-9AC1-F505805A24F5
+    tags: [flora, cities]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2024"
+    alt: "Pink blossom beside the red clock tower of Union Station"
+
+  - photo: smith-rock-sunset
+    original: 3CAD937E-9BEE-4702-B65A-4EF3B75AC243
+    tags: [skies, sunset, water, rivers]
+    caption: ""
+    location: "Smith Rock, Oregon"
+    date: "November 2026"
+    alt: "A red sunset over a river winding through a dark canyon"
+
+  - photo: sea-otter
+    original: A7402884
+    tags: [fauna, water]
+    caption: ""
+    location: "Kenai Fjords, Alaska"
+    date: "July 2024"
+    alt: "A sea otter floating on its back in turquoise water"
+
+  - photo: golden-larches
+    original: A7405678
+    tags: [mountains, forest, flora]
+    caption: ""
+    location: "North Cascades, Washington"
+    date: "October 2025"
+    alt: "Golden larches in front of blue mountains"
+
+  - photo: helsinki-cathedral
+    original: A7406394
+    tags: [cities]
+    caption: ""
+    location: "Helsinki, Finland"
+    date: "June 2026"
+    alt: "A white cathedral with green domes under a dark sky"
+
+  - photo: dolomites-tower
+    original: IMG_5751
+    tags: [mountains]
+    caption: ""
+    location: "Dolomites, Italy"
+    date: "September 2024"
+    alt: "A lone rock tower in front of blue mountain ridges"
+
+  - photo: iceland-waves
+    original: A7400791
+    tags: [coast, water]
+    caption: ""
+    location: "Vík, Iceland"
+    date: "September 2023"
+    alt: "A huge wave breaking on a black beach"
+
+  - photo: old-town-blossom
+    original: A7404848
+    tags: [flora, cities]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2025"
+    alt: "Pink blossom in front of a water tower that reads Old Town"
+
+  - photo: mt-hood-cloud
+    original: A7402693
+    tags: [mountains, snow]
+    caption: ""
+    location: "Mt. Hood, Oregon"
+    date: "June 2024"
+    alt: "Mt. Hood with a wisp of cloud at the summit, under a dark sky"
+
+  - photo: mt-rainier-deer
+    original: A7405484
+    tags: [fauna, flora, mountains]
+    caption: ""
+    location: "Mt. Rainier, Washington"
+    date: "July 2025"
+    alt: "Two deer among white flowers on a green mountainside"
+
+  - photo: golden-gate
+    original: IMG_6321
+    tags: [coast, water, bridges, fog]
+    caption: ""
+    location: "San Francisco, California"
+    date: "November 2024"
+    alt: "The Golden Gate Bridge half under low cloud, seen from above"
+
+  - photo: purple-flowers
+    original: A7404916
+    tags: [flora]
+    caption: ""
+    location: "Columbia River Gorge, Oregon"
+    date: "April 2025"
+    alt: "Two purple flower spikes against a dark background"
+
+  - photo: spire-cove
+    original: IMG_5061
+    tags: [coast, water, fog]
+    caption: ""
+    location: "Kenai Fjords, Alaska"
+    date: "July 2024"
+    alt: "A rock spire topped with trees, rising from a misty sea"
+
+  - photo: portland-sunrise
+    original: IMG_8861
+    tags: [mountains, skies, sunrise, cities, bridges]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "October 2025"
+    alt: "An orange sunrise behind Mt. Hood and the towers of a bridge"
+
+  - photo: eagle-cap-trail
+    original: IMG_0586
+    tags: [mountains, snow]
+    caption: "Road to Eagle Cap"
+    location: "Eagle Cap, Oregon"
+    date: "July 2026"
+    alt: "A dirt trail through a meadow towards a snowy peak"
+
+  - photo: london-gull
+    original: IMG_9329
+    tags: [fauna, birds, cities]
+    caption: ""
+    location: "London, England"
+    date: "December 2025"
+    alt: "A gull opening its wings in front of Big Ben"
+
+  - photo: crater-lake-mist
+    original: A7405547
+    tags: [mountains, water, lakes, fog]
+    caption: ""
+    location: "Crater Lake, Oregon"
+    date: "August 2025"
+    alt: "Mist on Crater Lake below its steep rim"
+
+  - photo: flowering-currant
+    original: A7404893
+    tags: [flora]
+    caption: ""
+    location: "Columbia River Gorge, Oregon"
+    date: "March 2025"
+    alt: "A cluster of bright pink flowers against black"
+
+  - photo: portland-bridge
+    original: IMG_9051
+    tags: [mountains, water, rivers, bridges, cities]
+    caption: "Mt. Hood with a peachy sky"
+    location: "Portland, Oregon"
+    date: "November 2025"
+    alt: "A lift bridge across a wide river, with Mt. Hood glowing faintly behind it under a peach and pale blue sky"
+
+  - photo: iceland-glacier
+    original: A7400988
+    tags: [snow, water, lakes]
+    caption: "The sheer jawdropping scale of Icelandic glaciers"
+    location: "Jökulsárlón, Iceland"
+    date: "September 2023"
+    alt: "The broken blue ice at the front of a glacier"
+
+  - photo: cat
+    original: IMG_8129
+    tags: [fauna]
+    caption: "I see you !!"
+    location: "Portland, Oregon"
+    date: "July 2025"
+    alt: "A grey and white cat looking out of a felt cave"
+
+  - photo: portland-snow
+    original: 0E359D54-8DC8-4BE6-A031-B1C73FAC4184
+    tags: [cities, snow]
+    caption: "Portland after a snow 'storm'"
+    location: "Portland, Oregon"
+    date: "January 2024"
+    alt: "A brick clock tower in falling snow"
+
+  - photo: croatia-sunset
+    original: 9AAD9511-62CB-4D1F-BFE2-984A934A8900
+    tags: [coast, water, skies, sunset]
+    caption: ""
+    location: "Dubrovnik, Croatia"
+    date: "June 2026"
+    alt: "Two people sitting on a hillside, watching the sun set over an orange sea"
+
+  - photo: mt-hood-crags
+    original: A7402659
+    tags: [mountains, snow, fog]
+    caption: ""
+    location: "Mt. Hood, Oregon"
+    date: "May 2024"
+    alt: "Snow-plastered crags under a bank of cloud, with dark firs in front, in black and white"
+
+  - photo: metolius-springs
+    original: A7405381
+    tags: [waterfalls, water, rivers, forest]
+    caption: ""
+    location: "Metolius River Trail, Oregon"
+    date: "June 2025"
+    alt: "White water spilling over mossy rocks into a dark river"
+
+  - photo: bald-eagle-alaska
+    original: A7402880
+    tags: [fauna, birds]
+    caption: ""
+    location: "Kenai Fjords, Alaska"
+    date: "July 2024"
+    alt: "A bald eagle perched on a metal post in front of dark forest"
+
+  - photo: blossom-lamp
+    original: A7402234
+    tags: [flora, cities, night]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2024"
+    alt: "Blossom turned orange by a street lamp at night"
+
+  - photo: smith-rock-view
+    original: IMG_0015
+    tags: [mountains, snow]
+    caption: ""
+    location: "Smith Rock, Oregon"
+    date: "November 2026"
+    alt: "A snowy volcano beyond orange cliffs and farmland"
+
+  - photo: iceland-cliffs-haze
+    original: A7400810
+    tags: [coast, water, fog]
+    caption: ""
+    location: "Vík, Iceland"
+    date: "September 2023"
+    alt: "Flat-topped cliffs in golden haze behind rough surf"
+
+  - photo: dolomites-hut
+    original: IMG_5593
+    tags: [mountains, forest, fog]
+    caption: ""
+    location: "Dolomites, Italy"
+    date: "September 2024"
+    alt: "A small hut in a meadow below misty forest"
+
+  - photo: portland-rainbow
+    original: 60ED640F-D508-41A3-9F6C-937E7BFFD7BC
+    tags: [cities, skies]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "October 2025"
+    alt: "A full rainbow over city rooftops under a dark sky"
+
+  - photo: mt-hood-shadow
+    original: IMG_4665
+    tags: [mountains, snow, skies, sunrise]
+    caption: "Mt. Hood casting a shadow for the ages"
+    location: "Mt. Hood, Oregon"
+    date: "May 2024"
+    alt: "The triangular shadow of Mt. Hood across the hills at sunrise"
+
+  - photo: yellow-flower
+    original: 9788FD2A-9730-439D-B9C5-FF0DDBC0DEDB
+    tags: [flora]
+    caption: ""
+    location: "Columbia River Gorge, Oregon"
+    date: "June 2024"
+    alt: "A ragged yellow flower against dark green"
+
+  - photo: fishing-boats
+    original: IMG_9576
+    tags: [coast, water, skies, sunrise, boats]
+    caption: ""
+    location: "Gopalpur, India"
+    date: "January 2026"
+    alt: "Fishing boats on a beach at sunrise"
+
+  - photo: dubrovnik-roofs
+    original: A7406206
+    tags: [coast, water, cities]
+    caption: ""
+    location: "Dubrovnik, Croatia"
+    date: "June 2026"
+    alt: "Orange roofs and a domed cathedral beside the sea"
+
+  - photo: iceland-seabird
+    original: A7401440
+    tags: [fauna, birds]
+    caption: ""
+    location: "Iceland"
+    date: "September 2023"
+    alt: "A white seabird gliding past a green hillside"
+
+  - photo: ingalls-sunrise
+    original: IMG_0804
+    tags: [mountains, water, lakes, sunrise]
+    caption: ""
+    location: "Ingalls Peak, Washington"
+    date: "July 2026"
+    alt: "The sun rising beside a dark peak above a small lake"
+
+  - photo: sea-stacks
+    original: AB706A72-AED0-437E-AEDE-74544F56D0BA
+    tags: [coast, water]
+    caption: "The impressive sea stacks of Olympic national park"
+    location: "Olympic National Park, Washington"
+    date: "August 2026"
+    alt: "Sea stacks in silhouette behind breaking waves"
+
+  - photo: pink-tower-blossom
+    original: A7404859
+    tags: [flora, cities]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2025"
+    alt: "A pink glass tower behind pink blossom"
+
+  - photo: dolomites-fog
+    original: A7403763
+    tags: [forest, fog]
+    caption: ""
+    location: "Dolomites, Italy"
+    date: "September 2024"
+    alt: "A tree and a low barn in a field under blue fog"
+
+  - photo: crater-lake-peak
+    original: A7405553
+    tags: [mountains, water, lakes]
+    caption: ""
+    location: "Crater Lake, Oregon"
+    date: "August 2025"
+    alt: "A pointed peak beyond the dark rim of Crater Lake"
+
+  - photo: london-phone-box
+    original: IMG_9290
+    tags: [cities, night]
+    caption: ""
+    location: "London, England"
+    date: "December 2025"
+    alt: "A red telephone box at night, with a rainbow heart in its window"
+
+  - photo: iceland-waterfall-figure
+    original: IMG_3933_jpg
+    tags: [waterfalls, water]
+    caption: "The 60m drop of Skógafoss"
+    location: "Skógafoss, Iceland"
+    date: "September 2023"
+    alt: "A wide waterfall with one small figure in red at its foot"
+
+  - photo: burnt-forest-lake
+    original: 88E251A3-DF6C-42F7-8534-A17039C95F46
+    tags: [mountains, water, lakes, forest, snow]
+    caption: ""
+    location: "Leavenworth, Washington"
+    date: "November 2026"
+    alt: "A grey lake below burnt trees and a snowy mountain in cloud"
+
+  - photo: yellow-bird
+    original: A7404504
+    tags: [fauna, birds]
+    caption: ""
+    location: "Bhubaneswar, India"
+    date: "October 2024"
+    alt: "A small yellow bird at the top of a tree against a blue sky"
+
+  - photo: bridge-stripes
+    original: bridge_stripes_portrait
+    tags: [water, rivers, bridges, cities, skies]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "2025 and 2026"
+    alt: "An arched bridge in vertical strips, each taken in different light"
+
+  - photo: smith-rock-river
+    original: A7405862
+    tags: [water, rivers]
+    caption: ""
+    location: "Smith Rock, Oregon"
+    date: "May 2026"
+    alt: "A dark river bending between green banks, seen from above"
+
+  - photo: houseboat-sunset
+    original: IMG_9417
+    tags: [water, skies, sunset, boats]
+    caption: ""
+    location: "Kerela, India"
+    date: "December 2025"
+    alt: "The sun setting over water beside a moored houseboat"
+
+  - photo: mt-rainier-path
+    original: IMG_8245_jpg
+    tags: [mountains, snow]
+    caption: "Paradise at Mt. Rainier"
+    location: "Mt. Rainier, Washington"
+    date: "July 2025"
+    alt: "A paved path through green slopes towards a glaciated mountain"
+
+  - photo: dubrovnik-night
+    original: IMG_0310
+    tags: [coast, water, cities, night, boats]
+    caption: ""
+    location: "Dubrovnik, Croatia"
+    date: "June 2026"
+    alt: "A town lit gold beside a dark sea, with one ship far out"
+
+  - photo: bald-eagle-tree
+    original: E9B89C7B-2304-4967-986B-7918C11B9F27
+    tags: [fauna, birds]
+    caption: ""
+    location: "Olympic National Park, Washington"
+    date: "August 2026"
+    alt: "A bald eagle on a mossy branch"
+
+  - photo: dolomites-hiker
+    original: IMG_5709
+    tags: [mountains, snow]
+    caption: ""
+    location: "Dolomites, Italy"
+    date: "September 2024"
+    alt: "A hiker standing on a snowy outcrop in front of jagged peaks"
+
+  - photo: feather-cloud
+    original: 63456E7C-BEA1-4EBB-8268-9D693DC1DB4A
+    tags: [skies]
+    caption: ""
+    location: "Atlanta, Georgia"
+    date: "August 2020"
+    alt: "A feathery golden cloud behind dark leaves"
+
+  - photo: iceland-cliffs-dark
+    original: A7401469
+    tags: [coast, water]
+    caption: ""
+    location: "Iceland"
+    date: "September 2023"
+    alt: "Black cliffs above a dark, foaming sea"
+
+  - photo: peak-in-clouds
+    original: A7403921
+    tags: [mountains, snow, fog]
+    caption: ""
+    location: "Zugspitze, Germany"
+    date: "September 2024"
+    alt: "A snowy peak showing through a gap in the clouds"
+
+  - photo: crater-lake-boat
+    original: A7405617
+    tags: [water, lakes, boats]
+    caption: ""
+    location: "Crater Lake, Oregon"
+    date: "August 2025"
+    alt: "A small boat leaving a wake across the deep blue water of Crater Lake"
+
+  - photo: dog
+    original: IMG_1187
+    tags: [fauna]
+    caption: ""
+    location: "Amsterdam, The Netherlands"
+    date: "September 2026"
+    alt: "A curly-haired brown dog lying on a white sheet"
+
+  - photo: snowy-hills
+    original: A7405711
+    tags: [mountains, snow, forest, fog]
+    caption: ""
+    location: "Leavenworth, Washington"
+    date: "November 2025"
+    alt: "Snowy wooded hills between layers of cloud"
+
+  - photo: cloud-edge
+    original: IMG_0823
+    tags: [skies]
+    caption: ""
+    location: "Atlanta, Georgia"
+    date: "September 2020"
+    alt: "The bright edge of a cloud against a deep blue sky"
+
+  - photo: moon
+    original: A7402084
+    tags: [skies, night]
+    caption: ""
+    location: "Portland, Oregon"
+    date: "March 2024"
+    alt: "A half moon in a black sky"

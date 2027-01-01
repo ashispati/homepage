@@ -1,0 +1,90 @@
+---
+// One outing's photos in a single frame: swipe, click the photo, or use the arrows. The first photo sets the frame's shape,
+// or fills the one it is given.
+// Its behaviour is in src/scripts/photo-strip.ts.
+import { Image } from 'astro:assets';
+import type { Slide } from '../lib/trips';
+import { arrowTone, photo, ratio } from '../lib/photos';
+import Arrows from './Arrows.astro';
+
+interface Props {
+  name: string;
+  slides: Slide[];
+  sizes: string;
+  /** The frame's shape, width by height. */
+  frame?: number;
+}
+const { name, slides, sizes, frame } = Astro.props;
+const tones = await Promise.all(slides.map((s) => arrowTone(s.photo)));
+---
+
+<figure class:list={['strip', { several: slides.length > 1, filled: frame }]} style={`--frame: ${frame ?? ratio(slides[0].photo)}`}>
+  <div class="slides" tabindex="-1">
+    {
+      slides.map((slide, i) => (
+        <div class="slide" data-tone={tones[i]} data-credit={slide.credit} data-stop={slide.stop}>
+          <Image
+            src={photo(slide.photo)}
+            alt={slide.alt}
+            style={`--ratio: ${ratio(slide.photo)}`}
+            width={800}
+            widths={[360, 480, 640, 800, 1160, 1320]}
+            quality={74}
+            sizes={sizes}
+          />
+        </div>
+      ))
+    }
+  </div>
+  {slides.length > 1 && <Arrows label={`Photos of ${name}`} count={slides.length} tone={tones[0]} />}
+</figure>
+
+<style is:global>
+  .strip {
+    position: relative;
+  }
+  .strip .arrows {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+  }
+  .slides {
+    display: flex;
+    aspect-ratio: var(--frame);
+    overflow: auto hidden;
+    outline: 0;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .slides::-webkit-scrollbar {
+    display: none;
+  }
+  .several .slides {
+    cursor: pointer;
+  }
+  .slide {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: flex-end;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* photos of another shape keep it, standing on the bottom of the frame */
+  .slide img {
+    --shown: calc(100% * var(--ratio) / var(--frame));
+    flex: none;
+    width: min(100%, var(--shown));
+    aspect-ratio: var(--ratio);
+  }
+  /* or a hair of the next photo shows at the edge */
+  .slide + .slide img {
+    clip-path: inset(0 0 0 1px);
+  }
+  .filled .slide:first-child img {
+    width: 100%;
+    aspect-ratio: var(--frame);
+    object-fit: cover;
+  }
+</style>

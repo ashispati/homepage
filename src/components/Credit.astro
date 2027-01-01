@@ -1,0 +1,21 @@
+---
+// Who took the photo on show in a strip. It has to be beside the strip, under the same parent: src/scripts/photo-strip.ts
+// finds it there and changes it with the photo.
+import type { Slide } from '../lib/trips';
+interface Props {
+  slides: Slide[];
+}
+const { slides } = Astro.props;
+const first = slides.find((s) => s.credit);
+---
+
+{first && <p class:list={['caption', 'credit', { off: !slides[0].credit }]}>Photo: {first.credit}</p>}
+
+<style>
+  .credit {
+    padding-top: 6px;
+  }
+  .off {
+    visibility: hidden;
+  }
+</style>

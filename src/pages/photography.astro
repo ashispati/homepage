@@ -1,0 +1,480 @@
+---
+// One wall of photos, nothing cropped. The words in the two clouds choose which ones hang on it.
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Arrows from '../components/Arrows.astro';
+import Icon from '../components/Icon.astro';
+import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro';
+import { clouds } from '../lib/clouds';
+import { arrowTone, photo, ratio } from '../lib/photos';
+import { inline } from '../lib/text';
+import { wall } from '../lib/wall';
+
+const { description, places, photos: data } = (await getEntry('photography', 'photography'))!.data;
+const words = clouds(data, places);
+
+const layout = wall(data.map((p) => ratio(p.photo)));
+const css = (values: Record<string, number>) => Object.entries(values).map(([name, value]) => `${name}:${value}`).join(';');
+/** "September 2023" is shown as "Sep 2023". */
+const short = (date?: string) => date?.replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g, (month) => month.slice(0, 3));
+const photos = await Promise.all(
+  data.map(async (p, i) => ({ ...p, ...layout.photos[i], date: short(p.date), ratio: ratio(p.photo), tone: await arrowTone(p.photo) })),
+);
+---
+
+<Base title="Photography" description={description}>
+  <PageHead title="Photography" long>
+    <button type="button" class="act reach open" aria-expanded="false" aria-controls="clouds">Filter by subject or place <Icon name="plus" /><Icon name="minus" /></button>
+    <div class="clouds" id="clouds">
+      {
+        [
+          { group: 'subject', label: 'Subjects', cloud: words.subjects },
+          { group: 'place', label: 'Places', cloud: words.places },
+        ].map(({ group, label, cloud }) => (
+          <div class:list={['cloud', group]}>
+            <ul aria-label={label} style={css(cloud.height)}>
+              {cloud.words.map(({ id, text, rare, radius, place }) => (
+                <li style={`${css(place)};--shape:${radius}`}>
+                  <button type="button" class:list={['word', { rare }]} data-word={id} data-group={group} aria-pressed="false">{text}</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <p class="status idle">
+      <span data-status role="status">Pick a subject, a place, or one of each.</span>
+      <button type="button" class="reach" data-all hidden>Show all</button>
+    </p>
+  </PageHead>
+
+  <main class="page">
+    <div class="wall" style={css(layout.height)}>
+      {
+        photos.map((p, i) => (
+          <button type="button" data-words={words.words[i].join(' ')} data-ratio={p.ratio} style={css(p.place)}>
+            <Image
+              src={photo(p.photo)}
+              alt={p.alt}
+              width={800}
+              widths={[240, 360, 480, 640, 800, 1100, 1500, 2000]}
+              quality={76}
+              sizes={p.sizes}
+              style={`aspect-ratio: ${p.ratio}`}
+              loading={i < 3 ? 'eager' : 'lazy'}
+            />
+            <span class="plate">
+              {p.location && <span class="where">{p.location.split(/(?=, [^,]+$)/).map((part) => <b>{part}</b>)}</span>}
+              {p.date && <span class="date">{p.date}</span>}
+            </span>
+          </button>
+        ))
+      }
+    </div>
+  </main>
+
+  <dialog class="view" tabindex="-1" aria-labelledby="view-title">
+    <h2 id="view-title">All photographs</h2>
+    <button type="button" class="act reach close">Close <Icon name="close" /></button>
+    <div class="stage">
+      {
+        photos.map((p) => (
+          <Image
+            src={photo(p.photo)}
+            alt={p.alt}
+            aria-hidden="true"
+            data-tone={p.tone}
+            style={`--ratio: ${p.ratio}`}
+            width={800}
+            widths={[480, 800, 1200, 1700, 2200]}
+            quality={78}
+            sizes={`(max-width: 900px) min(100vw, calc((100svh - 150px) * ${p.ratio})), min(68vw, calc((100svh - 110px) * ${p.ratio}), 1123px)`}
+            loading="lazy"
+          />
+        ))
+      }
+    </div>
+    <Arrows label="Browse the photographs" count={photos.length} noun="photograph" live={false} />
+    <div class="label" aria-live="polite">
+      {
+        photos.map((p) => (
+          <p hidden>
+            {p.location && <b set:html={inline(p.location)} />}
+            {p.date && <span class="date">{p.date}</span>}
+          </p>
+        ))
+      }
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { photoWall } from '../scripts/photo-wall';
+  photoWall();
+</script>
+
+<style>
+  /* two clouds side by side: every bubble has its place, worked out in src/lib/clouds.ts, in hundredths of the cloud's width */
+  .clouds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(4 * var(--u));
+    align-items: center;
+  }
+  .cloud {
+    container-type: inline-size;
+  }
+  .cloud ul {
+    --height: var(--wide-height);
+    position: relative;
+    height: calc(var(--height) * 1cqw);
+  }
+  .cloud li {
+    --x: var(--wide-x);
+    --y: var(--wide-y);
+    --w: var(--wide-w);
+    --h: var(--wide-h);
+    --type: var(--wide-type);
+    position: absolute;
+    top: calc(var(--y) * 1cqw);
+    left: calc(var(--x) * 1cqw);
+    width: calc(var(--w) * 1cqw);
+    height: calc(var(--h) * 1cqw);
+    font-size: calc(var(--type) * 1cqw);
+    animation: float 8s -3s ease-in-out infinite alternate;
+  }
+  /* right in Safari too when the page is zoomed: see the top of global.css */
+  @supports (width: calc(1px * tan(atan2(1cqw, 1px)))) {
+    .cloud ul {
+      --cqw-number: tan(atan2(1cqw, 1px));
+    }
+    .cloud li {
+      font-size: calc(var(--type) * var(--cqw-number) * 1px);
+    }
+  }
+  .cloud li:nth-child(3n + 1) {
+    --to: -1.5px 1.5px;
+    animation-duration: 10s;
+    animation-delay: -7s;
+  }
+  .cloud li:nth-child(3n + 2) {
+    --to: 1.5px 2px;
+    animation-duration: 12s;
+    animation-delay: -5s;
+  }
+  /* hold still while someone is choosing, and out of sight */
+  .cloud:is(:hover, :focus-within) li,
+  .clouds.away li {
+    animation-play-state: paused;
+  }
+  @keyframes float {
+    to {
+      translate: var(--to, 1px -2.5px);
+    }
+  }
+  .word {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--shape);
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background 0.25s;
+  }
+  .word.rare {
+    font-weight: 300;
+  }
+  /* not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    .word:hover {
+      background: var(--card);
+    }
+  }
+  .word[aria-pressed='true'] {
+    border-color: var(--orange);
+    background: var(--tint);
+  }
+  /* nothing to show together with the other word */
+  .word.none:not(:hover) {
+    border-color: var(--pale);
+    color: var(--soft);
+  }
+  .open {
+    display: none;
+  }
+  .status {
+    display: flex;
+    gap: 0 18px;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    color: var(--soft);
+  }
+  .status button {
+    color: var(--orange-text);
+  }
+
+  main {
+    container-type: inline-size;
+    padding-bottom: calc(5 * var(--u));
+  }
+  /* every photo has its place, worked out in src/lib/wall.ts, in hundredths of the wall's width */
+  .wall {
+    --h: var(--wide-h);
+    position: relative;
+    height: calc(var(--h) * 1cqw);
+  }
+  .wall > button {
+    --x: var(--wide-x);
+    --y: var(--wide-y);
+    --w: var(--wide-w);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--w) * 1cqw);
+    background: var(--card); /* until the photo is there */
+    translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqw);
+  }
+  /* the label below a photo: the location on one line, the date on the next. src/lib/wall.ts leaves room for both */
+  .plate {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    font-size: var(--size-small);
+    line-height: 1.35;
+  }
+  /* a state or country that doesn't fit wraps out of sight */
+  .plate .where {
+    display: flex;
+    flex-wrap: wrap;
+    height: 1.35em;
+    overflow: hidden;
+  }
+  .plate b {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plate .date {
+    display: block;
+    font-size: var(--size-small);
+    white-space: nowrap;
+  }
+  .wall > .away {
+    display: none;
+    opacity: 0;
+  }
+  /* photos that stay move to their new place; the others fade out, or in, where they are */
+  .moving {
+    transition: height 0.7s var(--glide);
+  }
+  .moving > button {
+    transition:
+      translate 0.7s var(--glide),
+      width 0.7s var(--glide),
+      opacity 0.4s,
+      display 0.4s allow-discrete;
+  }
+  @starting-style {
+    .moving > button {
+      opacity: 0;
+    }
+  }
+
+  /* the large view: the photo stands at the bottom, beside its location and date */
+  .view {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 14px var(--margin) calc(2.6 * var(--u));
+    overflow: hidden;
+    border: 0;
+    background: #fff;
+    outline: 0;
+    color: inherit;
+    transition: opacity 0.3s;
+  }
+  .view[open] {
+    display: grid;
+    grid-template: 'title close' 60px 'label stage' minmax(0, 1fr) / calc(19 * var(--u)) minmax(0, 1fr);
+    column-gap: calc(2.5 * var(--u));
+  }
+  @starting-style {
+    .view[open] {
+      opacity: 0;
+    }
+  }
+  .view h2 {
+    grid-area: title;
+    align-self: center;
+    font-size: var(--size-minor);
+    white-space: nowrap;
+  }
+  .close {
+    grid-area: close;
+    place-self: center end;
+  }
+  .stage {
+    position: relative;
+    grid-area: stage;
+    min-width: 0;
+    min-height: 0;
+    container-type: size;
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .stage.several {
+    cursor: pointer;
+  }
+  .stage img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: min(100cqw, calc(100cqh * var(--ratio)));
+    max-width: none;
+    aspect-ratio: var(--ratio);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  .stage img.shown {
+    opacity: 1;
+  }
+  /* not needed yet, so not downloaded yet */
+  .stage img:not(.shown, .ready) {
+    display: none;
+  }
+  .view :global(.arrows) {
+    grid-area: stage;
+    place-self: end start;
+    margin: 14px;
+  }
+  .label {
+    grid-area: label;
+    align-self: end;
+  }
+  .label p {
+    font-size: var(--size-medium);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .label b {
+    display: block;
+  }
+
+  @container (max-width: 530px) {
+    .cloud ul {
+      --height: var(--middle-height);
+    }
+    .cloud li {
+      --x: var(--middle-x);
+      --y: var(--middle-y);
+      --w: var(--middle-w);
+      --h: var(--middle-h);
+      --type: var(--middle-type);
+    }
+  }
+  @container (max-width: 377px) {
+    .cloud ul {
+      --height: var(--narrow-height);
+    }
+    .cloud li {
+      --x: var(--narrow-x);
+      --y: var(--narrow-y);
+      --w: var(--narrow-w);
+      --h: var(--narrow-h);
+      --type: var(--narrow-type);
+    }
+  }
+
+  /* phones and tablets: the photo goes from edge to edge, with its location, date and the arrows below it */
+  @media (max-width: 900px) {
+    .wall {
+      --h: var(--middle-h);
+    }
+    .wall > button {
+      --x: var(--middle-x);
+      --y: var(--middle-y);
+      --w: var(--middle-w);
+    }
+    .view {
+      --edge: 5vw;
+      padding: 6px 0 14px;
+    }
+    .view[open] {
+      grid-template: 'title close' 54px 'stage stage' minmax(0, 1fr) 'label arrows' minmax(76px, auto) / minmax(0, 1fr) auto;
+      column-gap: 16px;
+    }
+    .view h2 {
+      padding-left: var(--edge);
+    }
+    .close {
+      padding-right: var(--edge);
+    }
+    .stage img {
+      inset: 50% auto auto 50%;
+      translate: -50% -50%;
+    }
+    .view :global(.arrows) {
+      grid-area: arrows;
+      align-self: center;
+      margin: 0 var(--edge) 0 0;
+      background: var(--card);
+      color: var(--ink);
+    }
+    .label {
+      align-self: center;
+      padding-left: var(--edge);
+    }
+  }
+  @media (max-width: 760px) {
+    /* the clouds are put away until they are asked for */
+    .open {
+      display: flex;
+    }
+    .open[aria-expanded='false'] > :global(:last-child),
+    .open[aria-expanded='true'] > :global(:first-child),
+    .open[aria-expanded='false'] + .clouds {
+      display: none;
+    }
+    .clouds {
+      grid-template-columns: none;
+      gap: 30px;
+      padding: 18px 0 10px;
+    }
+    .status {
+      flex-wrap: wrap;
+      margin-top: 0;
+    }
+    /* the hint is about words that can't be seen */
+    .open[aria-expanded='false'] ~ .status.idle {
+      display: none;
+    }
+    main {
+      padding-bottom: 36px;
+    }
+    .wall {
+      --h: var(--phone-h);
+    }
+    .wall > button {
+      --x: var(--phone-x);
+      --y: var(--phone-y);
+      --w: var(--phone-w);
+    }
+    .view {
+      --edge: 20px;
+    }
+  }
+</style>

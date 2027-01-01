@@ -1,0 +1,35 @@
+# The Home page. Links in a text are written [like this](/about/).
+
+intro: "Music ML researcher living in Portland, Oregon. Outside work, I spend time exploring the great PNW outdoors and beyond. [More about me.](/about/)"
+
+# The name ends on this photo. It needs a plain, darker area at the top left, where "Pati" is.
+# The whole photo shows, apart from on phones, so it should be 3:2, like most photos from the camera.
+photo:
+  photo: mt-hood-cloud
+  alt: "Mt. Hood with a wisp of cloud at the summit, under a dark sky"
+
+# "focus" is the part of the photo to keep in view when it is cropped: across, then down.
+parts:
+  - title: Research
+    href: /research/
+    text: "Making computers understand and create music"
+    photo: icml-poster
+    focus: 15% 50%
+    alt: "Ashis Pati explaining a research poster on the wall, with a coffee cup in one hand"
+    caption: "Poster at ICML, June 2019"
+
+  - title: Photography
+    href: /photography/
+    text: "Nature, landscapes and travel journal"
+    photo: butterfly
+    focus: 42% 50%
+    alt: "A black, white and red butterfly on white flowers"
+    caption: "Butterfly on Metolius river trail, June 2025"
+
+  - title: Outdoors
+    href: /outdoors/
+    text: "Running, climbing, and mountaineering"
+    photo: IMG_0466
+    focus: 50% 60%
+    alt: "A line of climbers on a snow slope high above dark ridges"
+    caption: "Climbing Mt. Rainier, June 2026"

@@ -1,0 +1,55 @@
+---
+// The top of a page: the title, and one or two sentences below it.
+interface Props {
+  title: string;
+  intro?: string;
+  /** For a long title: larger on tablets and phones, and closer to what follows. */
+  long?: boolean;
+}
+const { title, intro, long = false } = Astro.props;
+---
+
+<header class:list={['page', { long }]}>
+  <h1>{title}</h1>
+  {intro && <p class="lead">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  header {
+    padding: calc(3 * var(--u)) 0 calc(2.6 * var(--u));
+  }
+  .long {
+    padding-bottom: calc(1.4 * var(--u));
+  }
+  h1 {
+    white-space: nowrap;
+  }
+  p {
+    max-width: 25em;
+    text-wrap: balance;
+  }
+  h1:not(:last-child) {
+    padding-bottom: calc(2.6 * var(--u));
+  }
+  @media (max-width: 900px) {
+    .long {
+      --title: calc(17 * var(--vw));
+      padding: 28px 0 44px;
+    }
+    .long h1 {
+      padding-bottom: 34px;
+    }
+  }
+  @media (max-width: 760px) {
+    header {
+      padding: 28px 0 18px;
+    }
+    h1:not(:last-child) {
+      padding-bottom: 20px;
+    }
+    .long h1 {
+      padding-bottom: 30px;
+    }
+  }
+</style>

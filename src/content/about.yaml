@@ -1,0 +1,44 @@
+# The About page.
+
+intro: "Engineer by training, with a Ph.D. in music technology. When not making computers understand music, I like to run, climb, sing, and chase sunsets."
+
+# The whole of A7405725, made smaller by hand, with its metadata removed. "npm run photos" leaves it alone.
+# The title and the introduction stand on its sky, so another photo needs a plain, light area at the top left.
+portrait:
+  photo: portrait
+  alt: "Ashis Pati smiling in a blue jacket and a red neck warmer, above a snowy valley"
+
+# The story, told beside two maps. "places" are the places a text is about, in the order of the line on the map. Where the
+# text names one, the name is darker than the rest. Their positions are in src/data/journey.ts.
+journey:
+  - map: india
+    parts:
+      - years: 1989 to 2007
+        places: [Tensa, Bhubaneswar]
+        text: "I grew up in Odisha, in the eastern part of India, first in Tensa and then in Bhubaneswar. The love for nature and the outdoors can be attributed to my early childhood."
+
+      - years: 2007 to 2015
+        places: [Kanpur, Hyderabad]
+        text: "Studied electrical engineering at IIT Kanpur where my passion for music took shape. Post graduation, spent four years figuring out how to merge passion and career while working on energy and sustainability projects at ITC on the side. "
+
+  - map: america
+    parts:
+      - years: 2015 to 2021
+        places: [Atlanta]
+        text: "Moved to Atlanta to pursue a graduate degree in music technology at Georgia Tech. Developed a deep interest in machine learning while spending summers gaining some industry experience at Doppler Lab, Sony CSL, and Apple."
+
+      - years: 2021 to now
+        places: [Portland]
+        text: "Currently, I live in Portland working as a Senior ML Engineer at Apple trying to build tools for music understanding and creation. Volunteer with the Santiam Alpine Club climbing and mountaineering on the side."
+
+# now:
+#   - title: Research interests
+#     text: "How to steer models that make music, so you can change one part and keep the rest. And how well a computer can judge a performance."
+#     links:
+#       - { label: Research and publications, href: /research/ }
+
+#   - title: Outside work
+#     text: "Running, and indoor climbing on most weeks. Frequent weekend trips. I also take photos, sing and play guitar, and volunteer with the Santiam Alpine Club."
+#     links:
+#       - { label: Outdoors, href: /outdoors/ }
+#       - { label: Photography, href: /photography/ }

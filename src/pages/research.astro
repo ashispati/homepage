@@ -1,0 +1,166 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import PageHead from '../components/PageHead.astro';
+import Tune from '../components/Tune.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { title } from '../lib/text';
+
+const { intro, areas } = (await getEntry('research', 'research'))!.data;
+const papers = (await getCollection('publications')).map((p) => p.data);
+const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
+const list = new Intl.ListFormat('en-GB'); // "A, B and C"
+---
+
+<Base title="Research" description={`${intro} Areas of work and publications.`}>
+  <PageHead title="Research" intro={intro} />
+  <main>
+    <Tune areas={areas}>
+      <section class="page papers">
+        <h2>Publications</h2>
+        {
+          years.map((year) => (
+            <section class="year">
+              <h3>{year}</h3>
+              <ul>
+                {papers
+                  .filter((p) => p.year === year)
+                  .map((p) => (
+                    <li>
+                      <a class="act" href={p.url} aria-label={`${p.title} (opens in a new tab)`} target="_blank" rel="noopener" set:html={title(p.title)} />
+                      <span class="caption authors">
+                        {list.formatToParts(p.authors).map(({ value }) => (value === site.name ? <b>{value}</b> : value))}
+                      </span>
+                      <span class="caption venue">
+                        {p.venue}
+                        <i>, {p.year}</i>
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))
+        }
+      </section>
+    </Tune>
+  </main>
+</Base>
+
+<style>
+  .papers {
+    padding: calc(7 * var(--u)) 0 calc(5 * var(--u));
+  }
+  .papers > h2 {
+    padding-bottom: calc(2.4 * var(--u));
+  }
+  .year {
+    display: grid;
+    grid-template-columns: calc(7.5 * var(--u)) minmax(0, 1fr);
+    padding: calc(1.05 * var(--u)) 0;
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    padding: 6px 0;
+    color: var(--grey);
+    font-size: var(--size);
+    line-height: 1.3;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(20 * var(--u));
+    align-items: baseline;
+    column-gap: calc(2 * var(--u));
+    padding: 6px 0 10px;
+    line-height: 1.3;
+  }
+  li a {
+    justify-self: start;
+    text-wrap: pretty;
+  }
+  .authors {
+    grid-area: 2 / 1;
+    padding-top: 1px;
+    color: var(--soft);
+    font-weight: 300;
+    text-wrap: balance;
+  }
+  .authors b {
+    color: var(--grey);
+    font-weight: 400;
+  }
+  .venue {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  /* the year follows the venue only on phones, where the year headings are hidden */
+  .venue i {
+    display: none;
+  }
+
+  @media (max-width: 1180px) {
+    li {
+      column-gap: calc(1.5 * var(--u));
+    }
+  }
+  @media (max-width: 900px) {
+    .papers {
+      padding: 100px 0 40px;
+    }
+    .papers > h2 {
+      padding-bottom: 22px;
+    }
+    .year {
+      grid-template-columns: 62px minmax(0, 1fr);
+      padding: 10px 0;
+    }
+    li {
+      grid-template-columns: minmax(0, 1fr) 150px;
+      column-gap: 18px;
+    }
+    li a {
+      position: relative;
+      margin: -11px 0;
+      padding: 11px 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .papers {
+      padding-top: 64px;
+    }
+  }
+  @media (max-width: 560px) {
+    .year {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    li {
+      display: block;
+      padding: 14px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    li a {
+      display: inline-block;
+    }
+    .authors,
+    .venue {
+      display: block;
+    }
+    .authors {
+      padding: 2px 0 0;
+    }
+    .venue {
+      padding: 3px 0 13px;
+    }
+    .venue i {
+      display: inline;
+    }
+  }
+</style>

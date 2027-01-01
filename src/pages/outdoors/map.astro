@@ -1,0 +1,546 @@
+---
+import Credit from '../../components/Credit.astro';
+import Icon from '../../components/Icon.astro';
+import OutdoorsHead from '../../components/OutdoorsHead.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+import { drawings, mapWords, placeIds, places, position, toMap, type DrawingId, type Place, type PlaceId } from '../../data/places';
+import Base from '../../layouts/Base.astro';
+import { plural } from '../../lib/numbers';
+import { getTrips, kinds, type Kind } from '../../lib/trips';
+
+const trips = await getTrips();
+const pictures = import.meta.glob<{ default: ImageMetadata }>('/src/assets/terrain/*.webp', { eager: true });
+const picture = (id: DrawingId) => pictures[`/src/assets/terrain/${id}.webp`].default;
+
+const visited = placeIds
+  .map((id) => ({ id, place: places[id] as Place, trips: trips.filter((t) => t.place === id) }))
+  .filter((v) => v.trips.length);
+const kindOf = (id: PlaceId) => visited.find((v) => v.id === id)!.trips[0].kind;
+const northToSouth = [...visited].sort((a, b) => position[a.id][1] - position[b.id][1]);
+// places outside the picture, named at its edge
+const edges = [
+  { id: 'red', icon: 'down', where: 'south of this map', at: 'south' },
+  { id: 'eagle', icon: 'right', where: 'east of this view', at: 'east' },
+] as const;
+const words = mapWords.map((w) => ({ ...w, at: w.at.map(([lat, lon, tilt]) => [...toMap(lat, lon), tilt]) }));
+---
+
+<Base title="Outdoors: map" description="Climbs, days on rock and runs since 2024, on a map of Oregon and Washington.">
+  <OutdoorsHead view="Map" />
+
+  <main>
+    <div class="both">
+      <button type="button" class="act reach on-map whole-map" hidden><Icon name="back" />Whole map</button>
+      <div class="map" role="group" aria-label="Map of Oregon and Washington">
+        {
+          (Object.keys(drawings) as DrawingId[]).map((id) => {
+            const [left, top, right, bottom] = drawings[id].box;
+            return <img src={picture(id).src} data-drawing={id} style={`width: ${right - left}px; height: ${bottom - top}px`} alt="" hidden={id !== 'over'} loading={id === 'over' ? 'eager' : 'lazy'} />;
+          })
+        }
+        {
+          words.map(({ text, water, at }) => (
+            <span class:list={['word', { water }]} data-at={JSON.stringify(at)}>
+              <b>{text}</b>
+            </span>
+          ))
+        }
+        {
+          northToSouth.map(({ id, place, trips }) => (
+            <button
+              type="button"
+              class="pin"
+              data-place={id}
+              data-kind={trips[0].kind}
+              aria-pressed="false"
+              aria-label={`${place.full ?? place.name}, ${plural(trips.length, 'trip')}`}
+            >
+              <Icon name={trips[0].kind} />
+              <span class="on-map far">{place.wide ?? place.name}</span>
+              <span class="on-map near">{place.name}</span>
+            </button>
+          ))
+        }
+        {
+          edges.map(({ id, icon, where, at }) => {
+            const { name, full } = places[id] as Place;
+            return (
+              <button type="button" class:list={['act', 'reach', 'on-map', 'edge', at]} data-place={id} data-kind={kindOf(id)} aria-pressed="false" aria-label={`${full ?? name}, ${where}`}>
+                {full ?? name}
+                <Icon name={kindOf(id)} />
+                <Icon name={icon} />
+              </button>
+            );
+          })
+        }
+        <div class="caption key">
+          <p class="hint">Pick a place to move in closer.</p>
+          <div class="distance"><i></i><span></span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        {
+          visited.map(({ id, trips }) => {
+            const slides = trips.flatMap((t, stop) => t.slides.map((s) => ({ ...s, stop })));
+            return (
+              <section data-panel={id} hidden>
+                {slides.length > 0 && <PhotoStrip name={trips[0].name} slides={slides} sizes="(max-width: 760px) 92vw, min(35vw, 570px)" />}
+                <div class="about">
+                  <h2 tabindex="-1">{trips[0].name}</h2>
+                  <ol class:list={{ single: trips.length === 1 }}>
+                    {trips.map((trip, stop) => {
+                      const first = slides.findIndex((s) => s.stop === stop);
+                      const Tag = first >= 0 && trips.length > 1 ? 'button' : 'div';
+                      return (
+                        <li>
+                          <Tag
+                            class="outing"
+                            type={Tag === 'button' ? 'button' : undefined}
+                            data-first={Tag === 'button' ? first : undefined}
+                            data-stop={stop}
+                            aria-current={Tag === 'button' && first === 0 ? 'true' : undefined}
+                          >
+                            <span class="date">{trip.when}</span>
+                            <span>{trip.lines.join('. ')}.</span>
+                          </Tag>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <Credit slides={slides} />
+                </div>
+              </section>
+            );
+          })
+        }
+      </div>
+    </div>
+    <div class="caption page legend">
+      <p class="on-phones">Tap a place to move in closer.</p>
+      <ul>
+        {(Object.keys(kinds) as Kind[]).map((kind) => <li><Icon name={kind} />{kinds[kind]}</li>)}
+      </ul>
+      <div class="height"><span>Sea level</span><i></i><span>14,000 ft</span></div>
+    </div>
+  </main>
+  <p class="caption page source">Elevation data from the U.S. Geological Survey and NOAA, by way of Terrain Tiles.</p>
+</Base>
+
+<script>
+  import { map } from '../../scripts/map';
+  map(document.querySelector<HTMLElement>('main')!);
+</script>
+
+<style>
+  main {
+    --panel: calc(39 * var(--u));
+  }
+  /* the map, with the photos of the place in view over its right side */
+  .both {
+    position: relative;
+    display: grid;
+  }
+  .both > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .map {
+    position: sticky;
+    top: var(--bar);
+    align-self: start;
+    height: min(calc(100svh - var(--bar) - 2px), 92vw, 1000px);
+    overflow: clip;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* in the map's corner, below the names of the views */
+  .whole-map {
+    position: sticky;
+    top: calc(var(--bar) + 6px);
+    z-index: 3;
+    align-self: start;
+    justify-self: start;
+    margin: 6px 0 0 calc(var(--margin) - 5px); /* the arrow has some space around it */
+  }
+  .map.pointing {
+    cursor: pointer;
+  }
+
+  /* The drawings, the pins and the words are all placed by the script, in map pixels. */
+  .map img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: opacity 0.7s;
+  }
+  .map img.shown {
+    opacity: 1;
+  }
+  .map.moving :is(img, .pin, .word) {
+    will-change: transform;
+  }
+
+  .word {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    height: 0;
+    color: #9aa3a9;
+    font-size: var(--size-minor);
+    line-height: 1;
+    text-shadow:
+      0 0 6px #fff,
+      0 0 6px #fff,
+      0 0 12px #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .word.water {
+    color: var(--water);
+    font-size: var(--size);
+    font-style: italic;
+    word-spacing: 0.11em;
+    text-shadow:
+      0 0 4px #fff,
+      0 0 4px #fff,
+      0 0 8px #fff;
+  }
+  .word.crowded,
+  .map.close .word {
+    opacity: 0;
+  }
+
+  /* ---- a place: its activity's mark, and its name, which the script puts on whichever side is free */
+  .pin {
+    --mark: 22px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    transition: translate 0.6s; /* the step aside that keeps it clear of its neighbours */
+  }
+  .pin :global(.mark) {
+    position: absolute;
+    top: calc(var(--mark) / -2);
+    left: calc(var(--mark) / -2);
+    width: var(--mark);
+    height: var(--mark);
+    transition: scale 0.3s;
+  }
+  .map.close .pin {
+    --mark: 26px;
+  }
+  .map :global(.mark .disc) {
+    stroke: #fff;
+    stroke-width: 3.4;
+    paint-order: stroke;
+  }
+  /* the place in view */
+  .pin.on {
+    z-index: 3;
+  }
+  .map .pin.on :global(.mark) {
+    filter: drop-shadow(0 1px 3px var(--shade));
+    scale: 1.38;
+  }
+  .pin.outside {
+    visibility: hidden;
+  }
+
+  .pin > span {
+    position: absolute;
+    top: -13px;
+    left: 16px;
+    transition: opacity 0.35s;
+  }
+  .map.close .pin > span {
+    font-size: var(--size-medium);
+  }
+  .map:not(.close) .near,
+  .map.close .far {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* names with no room wait until the place is pointed at */
+  .map:not(.close) .pin.unnamed:not(.hover, :focus-visible) > .far,
+  .map.close .pin.unnamed-close:not(.hover, :focus-visible) > .near {
+    opacity: 0;
+  }
+  .pin:is(.hover, :focus-visible) {
+    z-index: 4;
+  }
+  .pin:is(.hover, :focus-visible) > span {
+    color: var(--orange-text);
+  }
+  .pin:focus-visible {
+    outline: 0;
+  }
+  .pin:focus-visible :global(.mark) {
+    border-radius: 50%;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .edge {
+    position: absolute;
+    right: var(--margin);
+    z-index: 3;
+  }
+  .edge.south {
+    bottom: 14px;
+  }
+  .map.close .edge,
+  .map:not(.narrow) .east {
+    display: none;
+  }
+
+  /* ---- the key */
+  .key {
+    position: absolute;
+    bottom: 18px;
+    left: var(--margin);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .key,
+  .legend {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .hint {
+    padding-bottom: 12px;
+    transition: opacity 0.4s;
+  }
+  .map.close .hint {
+    opacity: 0;
+  }
+  .hint,
+  .distance {
+    text-shadow:
+      0 0 4px #fff,
+      0 0 4px #fff;
+  }
+  .distance,
+  .height {
+    display: flex;
+    line-height: 1;
+  }
+  .distance {
+    align-items: flex-end;
+    gap: 9px;
+  }
+  .distance i {
+    display: block;
+    height: 6px;
+    border: solid var(--ink);
+    border-width: 0 1.5px 1.5px;
+  }
+  .height {
+    align-items: center;
+    gap: 8px;
+  }
+  .height i {
+    width: 96px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #82b273 0%, #659e6e 10.5%, #4b8172 23.4%, #405e89 39.8%, #46378a 58.6%, #441a6d 77.3%, #2d0945 100%);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 26px;
+    padding-top: 16px;
+  }
+  .legend ul {
+    display: flex;
+    gap: 26px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+  }
+
+  /* ---- the photos and outings of the place in view */
+  .panel {
+    position: relative;
+    z-index: 4;
+    justify-self: end;
+    width: calc(var(--panel) + var(--margin));
+    padding: 18px var(--margin) 40px calc(5 * var(--u));
+    background: linear-gradient(90deg, #fff0, #ffffffe6 calc(3 * var(--u)), #fff calc(5 * var(--u)));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s;
+  }
+  .panel.shown {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.35s;
+  }
+  .panel :global(.strip) {
+    width: min(100%, calc(66svh * var(--frame)), calc(760px * var(--frame)));
+  }
+  .panel h2 {
+    padding: 20px 0 8px;
+    outline: 0;
+  }
+  .outing {
+    display: block;
+    width: 100%;
+    padding: 6px 0;
+  }
+  .outing span {
+    display: block;
+  }
+  .outing .date {
+    padding-bottom: 4px;
+  }
+  ol:not(.single) .outing {
+    min-height: 44px;
+    padding-left: 16px;
+    box-shadow: inset 2px 0 var(--line);
+    transition: box-shadow 0.25s;
+  }
+  ol:not(.single) button.outing:hover {
+    box-shadow: inset 2px 0 var(--soft);
+  }
+  ol:not(.single) .outing[aria-current] {
+    box-shadow: inset 3px 0 var(--orange);
+  }
+  ol li + li {
+    margin-top: 4px;
+  }
+  .source {
+    padding: 14px 0 calc(6 * var(--u));
+  }
+
+  @media (max-width: 1100px) {
+    main {
+      --panel: calc(46 * var(--u));
+    }
+  }
+  @media (max-width: 760px) {
+    /* the legend goes between the map and the photos */
+    main {
+      display: flex;
+      flex-direction: column;
+    }
+    .both {
+      display: contents;
+    }
+    .map {
+      position: relative;
+      top: 0;
+      align-self: stretch;
+      height: min(76svh, 170vw);
+    }
+    .map.close {
+      height: min(100vw, 50svh);
+    }
+    /* a row of its own that stays in view, as the years do on the timeline */
+    .whole-map {
+      top: -1px;
+      z-index: 5;
+      align-self: stretch;
+      margin: 0;
+      padding: 0 calc(var(--margin) - 5px);
+      background: #fff;
+      font-weight: 400;
+    }
+    .map:not(.close) .pin {
+      --mark: 20px;
+    }
+    .word:not(.water) {
+      font-size: var(--size-lead);
+    }
+    .word.water {
+      font-size: var(--size-small);
+    }
+    .edge {
+      right: 16px;
+    }
+    .edge.south {
+      bottom: 2px;
+    }
+    .key {
+      bottom: 14px;
+    }
+    .hint,
+    .map:not(.close) .distance {
+      display: none;
+    }
+    .legend {
+      gap: 12px 16px;
+      padding-top: 12px;
+    }
+    .legend ul {
+      order: 1;
+      width: 100%;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .legend li {
+      gap: 7px;
+    }
+    @media (max-width: 520px) {
+      .legend ul {
+        display: grid;
+        grid-template-rows: auto auto;
+        grid-auto-flow: column;
+        justify-content: start;
+        gap: 8px 32px;
+      }
+    }
+    /* the place's name and photo come straight after the map */
+    main:has(.map.close) .legend {
+      display: none;
+    }
+    .panel {
+      display: none;
+      width: auto;
+      padding: 20px var(--margin) 8px;
+      background: none;
+    }
+    .panel.shown {
+      display: block;
+      order: 1;
+    }
+    /* the name comes first, then the photo, then the outings */
+    .panel section {
+      display: flex;
+      flex-direction: column;
+    }
+    .panel .about {
+      display: contents;
+    }
+    .panel h2 {
+      order: -1;
+      padding: 0 0 14px;
+    }
+    .panel ol {
+      padding-top: 12px;
+    }
+    .panel :global(.strip) {
+      width: 100%;
+    }
+    .source {
+      padding-bottom: 40px;
+    }
+  }
+</style>

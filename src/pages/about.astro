@@ -1,0 +1,427 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { atlas, HEIGHT, WIDTH } from '../lib/atlas';
+import { photo } from '../lib/photos';
+import { inline, to } from '../lib/text';
+
+const { intro, portrait, journey, now } = (await getEntry('about', 'about'))!.data;
+const maps = journey.map(({ map, parts }) => ({ id: map, parts, ...atlas(map, parts.flatMap((p) => p.places)) }));
+const when = (m: (typeof maps)[number], name: string) => m.stops.find((s) => s.name === name)!.time;
+const story = (text: string, places: string[]) => places.reduce((html, name) => html.replace(name, `<b>${name}</b>`), inline(text));
+// lines along the coast, like the ones on old maps: each is a wide line with a slightly narrower white one on top
+const shore = [
+  { wide: 19, strong: 0.2 },
+  { wide: 13.4, strong: 0.32 },
+  { wide: 8, strong: 0.48 },
+];
+---
+
+<Base title="About" description={intro}>
+  <header class="page">
+    <figure>
+      <Image
+        src={photo(portrait.photo)}
+        alt={portrait.alt}
+        width={1000}
+        widths={[640, 1000, 1300, 1700, 2100, 2560]}
+        sizes="(max-width: 760px) 172vw, min(95vw, 1558px)"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+    <h1>About</h1>
+    <p class="lead">{intro}</p>
+  </header>
+
+  <main class="page">
+    <div class="journey">
+      {/* on larger screens the script puts all the texts in here, so that they can stay in view together */}
+      <div class="texts"></div>
+      {
+        maps.map((m) => (
+          <section style={`--length: ${m.ends}`}>
+            <div class="pin">
+              <div class="map" role="img" aria-label={m.label} data-ends={m.ends}>
+                <svg class="sketch" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+                  {shore.map(({ wide, strong }) => (
+                    <Fragment>
+                      {m.land.map((d) => (
+                        <path class="shore" d={d} stroke-opacity={strong} stroke-width={wide + 1.5} />
+                      ))}
+                      {m.land.map((d) => (
+                        <path d={d} stroke="#fff" stroke-width={wide} />
+                      ))}
+                    </Fragment>
+                  ))}
+                  {m.land.map((d) => (
+                    <path class="land" d={d} />
+                  ))}
+                  {m.rivers.map((d) => (
+                    <path class="river" d={d} />
+                  ))}
+                  {m.lakes.map((d) => (
+                    <path class="lake" d={d} />
+                  ))}
+                </svg>
+                <svg class="route" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+                  {(['across', 'down'] as const).map((way) => (
+                    <path class:list={['jump', way === 'across' ? 'on-phones' : 'on-larger']} d={m.jump[way]} data-time={m.jump.time} data-lasts={m.jump.lasts} data-way={way} />
+                  ))}
+                  {m.legs.map((leg) => (
+                    <path class="leg" d={leg.d} pathLength="1" data-time={leg.time} data-lasts={leg.lasts} />
+                  ))}
+                </svg>
+                {m.stops.map((stop, i) => (
+                  <span
+                    class:list={['place', stop.side, { here: m === maps.at(-1) && i === m.stops.length - 1 }]}
+                    style={`left: ${stop.left}; top: ${stop.top}`}
+                    data-time={stop.time}
+                  >
+                    <b class="on-map">{stop.name}</b>
+                  </span>
+                ))}
+                <i class="dot rider" />
+              </div>
+              <ol>
+                {m.parts.map((part) => (
+                  <li data-time={when(m, part.places[0])}>
+                    <p class="date">{part.years}</p>
+                    <p class="muted story" set:html={story(part.text, part.places)} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      now && (
+        <div class="now">
+          {now.map((part) => (
+            <section>
+              <h2>{part.title}</h2>
+              <p set:html={inline(part.text)} />
+              {part.links.length > 0 && (
+                <p class="links">
+                  {part.links.map(({ label, href }) => (
+                    <a class="reach" href={to(href)}>{label}</a>
+                  ))}
+                </p>
+              )}
+            </section>
+          ))}
+        </div>
+      )
+    }
+  </main>
+</Base>
+
+<script>
+  import { journey } from '../scripts/journey';
+  journey(document.querySelector<HTMLElement>('.journey')!);
+</script>
+
+<style>
+  /* The title and the introduction stand on the photo's sky, which fades into the page.
+     The photo is a little wider than the text, so that the words are on it and not at its edge. */
+  header {
+    position: relative;
+    min-height: calc(49.5 * var(--u));
+    padding-top: calc(3 * var(--u));
+  }
+  figure {
+    position: absolute;
+    inset: 0 calc(-2.5 * var(--u));
+    z-index: -1;
+  }
+  header img {
+    height: 100%;
+    background: none;
+    object-fit: cover;
+    object-position: 50% 41%;
+    mask: linear-gradient(transparent, #000 17%);
+  }
+  header p {
+    max-width: 21em;
+    padding-top: calc(2.6 * var(--u));
+    text-wrap: balance;
+  }
+
+  main {
+    margin-block: calc(3 * var(--u)) calc(5 * var(--u));
+  }
+
+  /* ---- the journey: the texts on the left, and on the right the maps, one below the other so that the line runs on */
+  @media (width > 760px) {
+    .journey,
+    .now {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: calc(5.6 * var(--u));
+    }
+    .now {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .journey :is(section, .pin) {
+      display: contents;
+    }
+    ol {
+      grid-area: 1 / 1;
+      align-self: center;
+    }
+    .map {
+      grid-area: 1 / 2;
+      align-self: end;
+    }
+    section + section :is(ol, .map) {
+      grid-row: 2;
+    }
+    section + section .map {
+      align-self: start;
+    }
+    /* The texts stay in the middle of the window while the maps go by. If they are taller than it, their end shows. */
+    .texts {
+      position: sticky;
+      top: min((100svh - var(--height, 0px)) / 2, 100svh - var(--height, 0px) - 12px);
+      grid-area: 1 / 1 / span 2;
+      align-self: start;
+    }
+    .texts ol + ol {
+      padding-top: calc(1.7 * var(--u));
+    }
+  }
+
+  /* ---- the maps */
+  .map {
+    position: relative;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+  }
+  /* The drawing fades out at its edges. A blur in the drawing itself would take Safari several frames to paint. */
+  .sketch {
+    overflow: hidden;
+    mask:
+      linear-gradient(90deg, transparent, #0008 3.5%, #000 11%, #000 89%, #0008 96.5%, transparent),
+      linear-gradient(transparent 2%, #0008 8%, #000 18%, #000 84%, #0008 93.5%, transparent 99%),
+      radial-gradient(71% 71%, #000 82%, transparent 98%);
+    mask-composite: intersect;
+  }
+  .shore {
+    stroke: var(--water);
+  }
+  .land {
+    fill: #f3f6f1;
+    stroke: var(--water);
+    stroke-width: 1.3;
+  }
+  .river {
+    stroke: var(--water);
+    stroke-opacity: 0.45;
+  }
+  .lake {
+    fill: #fff;
+    stroke: var(--water);
+    stroke-opacity: 0.8;
+  }
+  .leg,
+  .jump {
+    stroke: var(--orange);
+    stroke-linecap: round;
+    stroke-width: 2.1;
+  }
+  .leg {
+    stroke-dasharray: 1;
+  }
+  .jump {
+    stroke-dasharray: 0.1 7;
+    stroke-width: 2.7;
+  }
+  .place {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .place::before {
+    position: absolute;
+    top: -7px;
+    left: -7px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--orange);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 2px #fff;
+    content: '';
+  }
+  .place.here::before {
+    background: var(--orange);
+  }
+  .place b {
+    position: absolute;
+    top: -13px;
+    left: 15px;
+  }
+  .place.left b {
+    right: 15px;
+    left: auto;
+  }
+  .place.above b {
+    top: -24px;
+    left: 11px;
+  }
+  .place.below b {
+    top: 4px;
+    left: 9px;
+  }
+
+  /* The map, the line and the dot are layers of their own. Otherwise Safari paints the whole map again with every step
+     of the line, which takes several frames. */
+  .map > :is(svg, .dot) {
+    will-change: transform;
+  }
+  .route {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---- scrolling along the line: what it hasn't reached yet, and the dot at its end, like the one on the timeline */
+  .dot {
+    z-index: 1;
+    opacity: 0;
+  }
+  .dot.on {
+    opacity: 1;
+  }
+  .live :is(.place, li) {
+    transition: opacity 0.35s;
+  }
+  .live .place:not(.reached) {
+    opacity: 0;
+  }
+  .live li:not(.reached) {
+    opacity: 0.25;
+  }
+  /* ---- the texts */
+  li + li {
+    margin-top: calc(1.7 * var(--u));
+  }
+  .story {
+    padding-top: 2px;
+  }
+  .now {
+    margin-top: calc(6 * var(--u));
+  }
+  h2 {
+    padding-bottom: 8px;
+    font-size: var(--size-minor);
+  }
+  /* one size for all the texts on the page, apart from the introduction */
+  .story,
+  .now p {
+    max-width: 27em;
+    font-size: var(--size-medium);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .links {
+    display: flex;
+    gap: 0 26px;
+    padding-top: 2px;
+  }
+
+  @media (max-width: 1100px) {
+    /* more sky, as the introduction takes up more of the photo */
+    header {
+      min-height: calc(54 * var(--u));
+    }
+    header img {
+      object-position: 50% 30%;
+    }
+  }
+  @media (max-width: 760px) {
+    /* The face is right beside the title, and the introduction comes after the photo.
+       Everything is in vw, like the title, so that they keep their places. */
+    header {
+      display: grid;
+      min-height: 0;
+      padding-top: 28px;
+    }
+    h1 {
+      grid-area: 1 / 1;
+      align-self: start;
+    }
+    figure {
+      position: static;
+      grid-area: 1 / 1;
+      height: 110vw;
+      margin: -25vw calc(-1 * var(--margin)) 0;
+      overflow: hidden;
+      mask: linear-gradient(transparent 8%, #000 22%);
+    }
+    header img {
+      width: 171.7vw;
+      max-width: none;
+      height: auto;
+      margin: -12.3vw 0 0 -61vw;
+      mask: none;
+    }
+    header p {
+      padding-top: 24px;
+    }
+    main {
+      margin-block: 20px 40px;
+    }
+    .map {
+      margin: 0 calc(-1 * var(--margin));
+      overflow: hidden;
+    }
+    .leg {
+      stroke-width: 3;
+    }
+    .jump {
+      stroke-dasharray: 0.1 10;
+      stroke-width: 3.8;
+    }
+    ol {
+      padding-top: 10px;
+    }
+    li + li {
+      margin-top: 24px;
+    }
+    .journey section + section {
+      margin-top: 26px;
+    }
+    .now {
+      margin-top: 50px;
+    }
+    .now section + section {
+      margin-top: 30px;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* Each map stays in view for its own part of the line, in the middle of the window. If it and its texts are taller
+       than the window, the end of the texts shows, and if that isn't enough, the top of the map. */
+    .pin {
+      position: sticky;
+      top: max(min((100svh - var(--height, 100svh)) / 2, 100svh - var(--height, 100svh)), var(--map, 0px) * -0.08);
+    }
+    .loose .pin {
+      position: static;
+    }
+    .journey section:not(.loose)::after {
+      display: block;
+      height: calc(var(--length) * 115px + 110px);
+      content: '';
+    }
+  }
+</style>

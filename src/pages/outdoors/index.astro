@@ -1,0 +1,302 @@
+---
+import { Image } from 'astro:assets';
+import Credit from '../../components/Credit.astro';
+import Icon from '../../components/Icon.astro';
+import OutdoorsHead from '../../components/OutdoorsHead.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+import Base from '../../layouts/Base.astro';
+import { photo } from '../../lib/photos';
+import { getTrips } from '../../lib/trips';
+
+const trips = await getTrips();
+const years = [...new Set(trips.map((t) => t.year))];
+const pictured = trips.filter((t) => t.slides.length);
+---
+
+<Base title="Outdoors" description="Climbs, days on rock and runs since 2024, on a timeline and a map.">
+  <OutdoorsHead view="Timeline" />
+
+  <main class="timeline page">
+    <div class="side">
+      <div class="years" role="group" aria-label="Jump to a year">
+        {years.map((y, i) => <button type="button" class="choice reach" data-go={y} aria-pressed={i === 0 ? 'true' : 'false'}>{y}</button>)}
+      </div>
+      <div class="list">
+        <i class="track" aria-hidden="true"></i>
+        <i class="done" aria-hidden="true"></i>
+        <i class="here rider" aria-hidden="true"></i>
+        {
+          years.map((y) => (
+            <section data-year={y}>
+              <h2>{y}</h2>
+              <ol>
+                {trips
+                  .filter((t) => t.year === y)
+                  .map((t) => (
+                    <li class="trip" data-id={t.id} data-kind={t.kind}>
+                      <i class="knot" />
+                      <p class="date">{t.short}</p>
+                      <h3>
+                        {t.slides.length > 0 ? (
+                          <button type="button" class="act covers pick">
+                            {t.name}
+                          </button>
+                        ) : (
+                          t.name
+                        )}
+                      </h3>
+                      <p class="caption what">{t.lines.join('. ')}.</p>
+                      {t.slides.length > 0 && (
+                        <>
+                          <Image class="thumb" src={photo(t.slides[0].photo)} alt="" width={180} widths={[180, 270]} sizes="88px" quality={74} />
+                          <span class="close">
+                            <Icon name="close" />
+                          </span>
+                          {/* on phones, the photos move in here when the outing is opened */}
+                          <div class="inside">
+                            <div />
+                          </div>
+                        </>
+                      )}
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="photos">
+      {
+        pictured.map((t, i) => (
+          <div class:list={['shot', { on: i === 0 }]} data-for={t.id} hidden={i > 0}>
+            <PhotoStrip name={t.name} slides={t.slides} sizes="(max-width: 760px) calc(100vw - 74px), min(37vw, 607px)" frame={3 / 4} />
+            <Credit slides={t.slides} />
+          </div>
+        ))
+      }
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { timeline } from '../../scripts/timeline';
+  timeline(document.querySelector<HTMLElement>('.timeline')!);
+</script>
+
+<style>
+  .timeline {
+    --top: calc(1.2 * var(--u));
+    --at: calc(13 * var(--u)); /* where the line is */
+    --tall: calc(100vh - var(--bar) - 64px); /* the tallest a photo can be and stay in view whole */
+    display: grid;
+    margin-block: var(--top) calc(8 * var(--u));
+    grid-template-columns: 1fr min(calc(37 * var(--u)), calc(var(--tall) * 0.75));
+    gap: calc(4 * var(--u));
+    align-items: start;
+  }
+
+  /* ---- the years, right below the name of this view and staying there. The entries go by underneath. */
+  .years {
+    position: sticky;
+    top: calc(var(--bar) - 17px);
+    z-index: 6;
+    display: flex;
+    gap: 22px;
+    margin-top: calc(-16px - var(--top)); /* into the bar above */
+    margin-bottom: calc(1.4 * var(--u));
+    background: #fff;
+    font-size: var(--size-choice);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .years::after {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 12px;
+    background: linear-gradient(#fff, #fff0);
+    content: '';
+    pointer-events: none;
+  }
+
+  /* ---- the line, in orange as far as the dot has come. The script gives the places and lengths. */
+  .list {
+    position: relative;
+  }
+  .track,
+  .done {
+    position: absolute;
+    left: calc(var(--at) - 1.5px);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .done {
+    background: var(--orange);
+    transform: scaleY(0);
+    transform-origin: 0 0;
+  }
+  .here {
+    left: var(--at);
+    z-index: 2;
+  }
+  .gliding :is(.done, .here) {
+    transition: transform 0.35s var(--glide);
+  }
+  .knot {
+    position: absolute;
+    top: var(--knot);
+    left: calc(var(--at) - 7.5px);
+    z-index: 1;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 3px var(--orange);
+  }
+
+  /* ---- the outings */
+  section + section {
+    padding-top: calc(3 * var(--u));
+  }
+  h2 {
+    padding-bottom: calc(1 * var(--u));
+    font-size: calc(4.2 * var(--u));
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  .trip {
+    --knot: calc(10px + var(--size-minor) * 0.62 - 7.5px);
+    position: relative;
+    display: grid;
+    grid-template-columns: calc(var(--at) - 22px) 1fr;
+    column-gap: 50px;
+    align-items: baseline;
+    padding: 10px 0 11px;
+    scroll-margin-top: 110px;
+  }
+  .trip .date {
+    font-size: var(--size);
+  }
+  h3 {
+    text-wrap: balance;
+  }
+  .what {
+    grid-column: 2;
+    max-width: 30em;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .now h3 {
+    color: var(--orange-text);
+  }
+  .thumb,
+  .close,
+  .inside {
+    display: none;
+  }
+
+  /* ---- the photo beside the line */
+  .photos {
+    position: sticky;
+    top: calc(var(--bar) + 14px);
+    display: grid;
+  }
+  .shot {
+    grid-area: 1 / 1;
+  }
+  /* the next photo fades in over the one before it */
+  .photos .shot {
+    opacity: 0;
+    transition: opacity 0.3s 0.12s;
+  }
+  .photos .shot.on {
+    z-index: 1;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  /* ---- phones: a small photo beside each outing, which opens in place */
+  @media (max-width: 760px) {
+    .timeline {
+      --at: 8px;
+      display: block;
+      margin-block: 0 56px;
+    }
+    .years {
+      top: -1px;
+      gap: 15px;
+      margin: 0 calc(-1 * var(--margin)) 14px;
+      padding: 0 var(--margin);
+    }
+    .photos {
+      display: none;
+    }
+    section + section {
+      padding-top: 14px;
+    }
+    h2 {
+      padding: 0 0 16px 34px;
+      font-size: calc(11.5 * var(--vw));
+    }
+    .trip {
+      --knot: 3px;
+      grid-template-columns: 1fr 88px;
+      grid-template-rows: auto auto 1fr;
+      column-gap: 16px;
+      align-items: start;
+      padding: 0 0 20px 34px;
+      scroll-margin-top: 60px;
+    }
+    .trip > :is(.date, h3, .what) {
+      grid-column: 1;
+    }
+    .trip .date {
+      font-size: var(--size-small);
+    }
+    .what {
+      padding-top: 2px;
+    }
+    .thumb,
+    .close {
+      display: block;
+      grid-area: 1 / 2 / 4 / 3;
+      transition: opacity 0.25s;
+    }
+    .thumb {
+      height: 108px;
+      background: var(--card);
+      object-fit: cover;
+    }
+    .close {
+      justify-self: end;
+      padding: 4px 0 12px 16px;
+      opacity: 0;
+    }
+    .inside {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--glide);
+    }
+    .inside > div {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .inside .shot {
+      position: relative; /* above the button that covers the entry */
+      z-index: 1;
+      padding-top: 12px;
+    }
+    .open .thumb {
+      height: 0;
+      opacity: 0;
+    }
+    .open .close {
+      opacity: 1;
+    }
+    .open .inside {
+      grid-template-rows: 1fr;
+    }
+  }
+</style>
