@@ -96,7 +96,7 @@ One or two sentences per area, one figure (`Tune.astro`), and publications as a 
 ## Design decisions
 
 - Character and restraint, not gimmicks: no mascots or sounds, and nothing tied to scrolling apart from the dot on the timeline, the line on the About page and the figure on the Research page. Motion is slow and rare, and off for `prefers-reduced-motion`.
-- Sorts Mill Goudy is only for page titles and the name "Ashis Pati". Everything else, section headings included, is Alegreya Sans.
+- Sorts Mill Goudy is only for page titles and the name "Ashis Pati". Everything else, section headings included, is Alegreya Sans. The files are in `src/assets/fonts`, Latin letters only, and listed in `astro.config.mjs`: a new weight needs a file there, and a new typeface its licence too.
 - Sizes of type and greys come from the variables at the top of `global.css`; don't write a size in pixels on a page. The exceptions are the years on the timeline, the word clouds and the name in the menu. Page titles are `--title`, the same on every page; only Home sets its own, and `PageHead.astro` makes long titles smaller on phones.
 - Weight is 400. 500 is only for words over a photo or the map, and 300 only for dates (`.date`), co-authors and the less common words in the clouds. Italics are only for water on the map.
 - Nothing is underlined: links and buttons show their state by the colour of their words. Orange is what is picked (the page in the menu, a view, a filter, a year), what is pointed at, contact icons included, and links in a text. Words use `--orange-text`, which is deeper and has enough contrast at small sizes; icons, lines and shapes use `--orange`, and `--tint` is the light one behind them.

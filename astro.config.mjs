@@ -1,6 +1,13 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
-// Both typefaces are downloaded once at build time and served from the site itself.
+/** A file in src/assets/fonts, such as "alegreya-sans-400-italic.woff2". */
+const face = (name, weight, style = 'normal') => ({
+  src: [`./src/assets/fonts/${name}-${weight}${style === 'italic' ? '-italic' : ''}.woff2`],
+  weight,
+  style,
+});
+
+// The fonts are part of the project, with their licences, so nothing has to be downloaded to build the site.
 export default defineConfig({
   site: 'https://ashispati.github.io',
   // the name of the repository on GitHub, which is part of the address: ashispati.github.io/homepage/. Without one, leave this out.
@@ -13,19 +20,15 @@ export default defineConfig({
     {
       name: 'Sorts Mill Goudy',
       cssVariable: '--font-goudy',
-      provider: fontProviders.fontsource(),
-      weights: [400],
-      styles: ['normal'],
-      subsets: ['latin'],
+      provider: fontProviders.local(),
+      options: { variants: [face('sorts-mill-goudy', 400)] },
       fallbacks: ['Georgia', 'serif'],
     },
     {
       name: 'Alegreya Sans',
       cssVariable: '--font-alegreya',
-      provider: fontProviders.fontsource(),
-      weights: [300, 400, 500],
-      styles: ['normal', 'italic'],
-      subsets: ['latin'],
+      provider: fontProviders.local(),
+      options: { variants: [300, 400, 500].flatMap((weight) => [face('alegreya-sans', weight), face('alegreya-sans', weight, 'italic')]) },
       fallbacks: ['Gill Sans', 'Optima', 'sans-serif'],
     },
   ],
