@@ -101,7 +101,7 @@ One or two sentences per area, one figure (`Tune.astro`), and publications as a 
 - Weight is 400. 500 is only for words over a photo or the map, and 300 only for dates (`.date`), co-authors and the less common words in the clouds. Italics are only for water on the map.
 - Nothing is underlined: links and buttons show their state by the colour of their words. Orange is what is picked (the page in the menu, a view, a filter, a year), what is pointed at, contact icons included, and links in a text. Words use `--orange-text`, which is deeper and has enough contrast at small sizes; icons, lines and shapes use `--orange`, and `--tint` is the light one behind them.
 - The menu is dark, other choices that aren't picked are `--soft`, and buttons have no boxes, apart from the arrows on photos.
-- Photos get plenty of space around them. On larger screens every photo stays within the page margins, the one on the Home page included; only the portrait on the About page is wider. Photos of an outing are browsed inside the photo itself, not in a pop-up, with very see-through arrows.
+- Photos get plenty of space around them. On larger screens every photo stays within the page margins, the one on the Home page included; only the portrait on the About page is wider. On phones both of them run from edge to edge. Photos of an outing are browsed inside the photo itself, not in a pop-up, with very see-through arrows.
 
 ## Easy to get wrong
 

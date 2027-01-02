@@ -2,8 +2,8 @@
 
 intro: "Music ML researcher living in Portland, Oregon. Outside work, I spend time exploring the great PNW outdoors and beyond. [More about me.](/about/)"
 
-# The name ends on this photo. It needs a plain, darker area at the top left, where "Pati" is.
-# The whole photo shows, apart from on phones, so it should be 3:2, like most photos from the camera.
+# The name is on this photo, in white: only "Pati" on larger screens, all of it on phones. It needs a plain, darker area at the top.
+# It should be 3:2, like most photos from the camera: larger screens show all of it, and phones cut off its sides.
 photo:
   photo: mt-hood-cloud
   alt: "Mt. Hood with a wisp of cloud at the summit, under a dark sky"

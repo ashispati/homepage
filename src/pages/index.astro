@@ -21,7 +21,7 @@ const sizes = (name: string) => {
         alt={lead.alt}
         width={800}
         widths={[800, 1200, 1600, 2060, 2560]}
-        sizes="(max-width: 760px) 168vw, min(56vw, 920px)"
+        sizes="(max-width: 760px) 150vw, min(56vw, 920px)"
         loading="eager"
         fetchpriority="high"
       />
@@ -56,7 +56,7 @@ const sizes = (name: string) => {
 </Base>
 
 <style>
-  /* The name begins on the page and ends on the photo: the photo's left edge always falls between the two words. */
+  /* On larger screens the name begins on the page and ends on the photo: the photo's left edge always falls between the two words. */
   header {
     --title: calc(13.9 * var(--u));
     display: grid;
@@ -64,7 +64,7 @@ const sizes = (name: string) => {
     grid-template-rows: auto 1fr;
     margin-top: calc(0.9 * var(--u));
   }
-  /* the whole photo, apart from on phones */
+  /* the whole photo; phones cut off its sides */
   header figure {
     position: relative;
     grid-area: 1 / 2 / 3 / 3;
@@ -145,23 +145,28 @@ const sizes = (name: string) => {
     }
   }
   @media (max-width: 760px) {
+    /* the photo runs from edge to edge, with the whole name on its sky and the introduction below it */
     header {
       --title: calc(20.4 * var(--vw));
-      min-height: 112vw;
       margin-top: 6px;
     }
-    h1 {
-      padding-top: 21vw;
-    }
-    header p {
-      padding: 7vw 14px 0 0;
-    }
     header figure {
-      align-self: stretch;
-      aspect-ratio: auto;
+      grid-area: 1 / 1 / 2 / 3;
+      width: auto;
+      margin-inline: calc(-1 * var(--margin));
+      aspect-ratio: 1;
     }
     header img {
-      object-position: 40% 50%;
+      background: var(--deep); /* the name is white, also before the photo is there */
+      object-position: 42% 50%;
+    }
+    h1 {
+      padding-top: 10vw;
+      color: #fff;
+    }
+    header p {
+      grid-area: 2 / 1 / 3 / 3;
+      padding: 24px 0 0;
     }
     main {
       padding: 56px 0 30px;
