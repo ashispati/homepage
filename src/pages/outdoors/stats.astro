@@ -1,0 +1,780 @@
+---
+// Four figures, in three parts that match the filters. Pointing at something in a figure tells more about it beside or below its title.
+import OutdoorsHead from '../../components/OutdoorsHead.astro';
+import Base from '../../layouts/Base.astro';
+import { number } from '../../lib/numbers';
+import { alpine, cragging, levels, longest, marks, minutes, mountains, ridges, running, surfaces, swarms, wall } from '../../lib/stats';
+
+/** one row's count, to explain the others with */
+const example = wall.find((row) => row.climbed)!;
+const byHeight = [...mountains].sort((a, b) => b.height - a.height);
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+---
+
+<Base title="Outdoors: stats" description="Climbs, routes and runs since 2024 in four drawings: feet climbed, grades, miles per week and pace.">
+  <OutdoorsHead view="Stats" />
+
+  <main class="page">
+    <section data-kinds="alpine-snow alpine-rock">
+      <header>
+        <h2>Alpine</h2>
+        {
+          alpine.map(({ kind, climbs, summits, feet }) => (
+            <p class="lead muted" data-sum={kind} hidden={!!kind}>
+              <b>{climbs}</b>, <b>{summits}</b> of them to the summit. Tracked climbs total <b>{feet} feet</b>.
+            </p>
+          ))
+        }
+      </header>
+
+      <figure class="far">
+        <figcaption>
+          <h3>Feet climbed</h3>
+          <p class="caption note"></p>
+        </figcaption>
+        <ol class="peaks">
+          {
+            mountains.map((m) => (
+              <li data-kind={m.kind} style={`--front: ${byHeight.indexOf(m) + 1}; --near: ${Math.round((100 * byHeight.indexOf(m)) / (mountains.length - 1))}%`}>
+                <div class="air">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d={m.outline} />
+                  </svg>
+                  {m.climbs.map((c) => (
+                    <i class:list={['rope', { turned: !c.summit }]} style={`--from: ${c.from}%; --tall: ${c.tall}%; --aside: ${c.aside}`} data-note={c.note}>
+                      {c.feet && <b class:list={{ left: c.side < 0, right: c.side > 0 }} style={c.higher ? `--higher: ${c.higher}` : undefined}>{c.feet}</b>}
+                    </i>
+                  ))}
+                </div>
+                <p class="called">
+                  {m.name} <span>{number(m.height)} ft</span>
+                </p>
+                <p class="unseen">{m.climbs.map((c) => `${c.note}. `)}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </figure>
+    </section>
+
+    <section data-kinds="cragging-rock">
+      <header>
+        <h2>Cragging</h2>
+        <p class="lead muted"><b>{cragging.routes}</b> in {cragging.places} places: <b>{cragging.climbed} pitches</b> climbed, <b>{cragging.led}</b> of them led. The hardest lead is <b>{cragging.hardest}</b>.</p>
+      </header>
+      <figure class="grades">
+        <figcaption>
+          <h3>Grade-wise counts</h3>
+          <ul class="caption key">
+            <li><i class="hold"><b class="led"></b></i>Led</li>
+            <li><i class="hold"><b></b></i>Followed or top rope</li>
+            <li><span class="caption count">{example.led}/{example.climbed}</span>Pitches led / climbed</li>
+          </ul>
+          <ul class="caption key">
+            {Object.entries(marks).map(([how, label]) => <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href={`#${how}`} /></svg>{label}</li>)}
+          </ul>
+          {/* for the pitch that is pointed at */}
+          <p class="caption note"></p>
+        </figcaption>
+        <svg class="paint" aria-hidden="true">
+          <symbol id="onsight" viewBox="0 0 16 16">
+            <path d="M1 8c2-3.5 4.3-5.2 7-5.2S13 4.5 15 8c-2 3.5-4.3 5.2-7 5.2S3 11.5 1 8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+            <circle cx="8" cy="8" r="2.5" fill="currentColor"></circle>
+          </symbol>
+          <symbol id="flash" viewBox="0 0 16 16"><path d="M9.8.8 3 9.3h4.2L6 15.2l7-8.7H8.7z" fill="currentColor"></path></symbol>
+          <symbol id="redpoint" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="currentColor"></circle></symbol>
+          <symbol id="fell" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></symbol>
+        </svg>
+        <ol class="rows wall" style={`--longest: ${longest}`}>
+          {
+            wall.map(({ grade, climbed, led, holds }) => (
+              <li>
+                <p class="name">
+                  {grade}
+                  {climbed > 0 && <span class="caption count" aria-hidden="true">{led}/{climbed}</span>}
+                </p>
+                <p class="unseen">{climbed > 0 && `${climbed} pitches climbed, ${led} led.`}</p>
+                <div aria-hidden="true">
+                  {holds.map((h) => (
+                    <i class:list={['hold', { led: h.led }]} style={`--wide: ${h.wide}; --high: ${h.high}; --drop: ${h.drop}; --tilt: ${h.tilt}deg; border-radius: ${h.shape}`}>
+                      {h.pitches.map(({ mine, how, note }) => (
+                        <b class:list={{ led: mine }} data-note={note}>
+                          <svg viewBox="0 0 16 16"><use href={`#${how}`} /></svg>
+                        </b>
+                      ))}
+                    </i>
+                  ))}
+                </div>
+                <p class="unseen">{holds.flatMap((h) => h.pitches.map((p) => `${p.note} `))}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </figure>
+    </section>
+
+    <section data-kinds="race">
+      <header>
+        <h2>Running</h2>
+        <p class="lead muted">
+          <b>{running.runs}</b> since {running.since}: <b>{running.miles}&nbsp;miles</b> and <b>{running.feet}&nbsp;feet</b> uphill.
+        </p>
+      </header>
+
+      <figure class="weeks">
+        <figcaption>
+          <h3>Miles per week</h3>
+          <p class="caption note"></p>
+        </figcaption>
+        <ol class="rows">
+          {
+            ridges.map(({ year, miles, outline, races, weeks }) => (
+              <li>
+                <p class="name">
+                  {year} <span class="caption count">{miles}</span>
+                </p>
+                <div class="ridge">
+                  {levels.map(({ miles, up }) => <span class="level" style={`bottom: ${up}%`} aria-hidden="true">{miles}</span>)}
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d={outline} />
+                  </svg>
+                  {races.map(({ name, what, left, up }) => (
+                    <p class="race" style={`--left: ${left}%; --up: ${up}%`}>
+                      <span>{name} <small>{what}</small></span>
+                    </p>
+                  ))}
+                  <div class="weeks-of">{weeks.map(({ up, note }) => <i style={`--up: ${up}%`} data-note={note} />)}</div>
+                </div>
+              </li>
+            ))
+          }
+          <li class="axis" aria-hidden="true">
+            <div class="caption months">{months.map((m, i) => <span class:list={{ odd: i % 2 }}>{m}</span>)}</div>
+          </li>
+        </ol>
+      </figure>
+
+      <figure class="paces">
+        <figcaption>
+          <h3>Pace per mile</h3>
+          <p class="caption note"></p>
+        </figcaption>
+        {
+          swarms.map(({ size, width, height, dots, sizes }) => (
+            <div class:list={['swarm', size]}>
+              <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+                {dots.map(({ x, y, r, trail, note }) => (
+                  <circle cx={x} cy={y} r={r} class:list={{ trail }} data-note={note} />
+                ))}
+              </svg>
+              <ul class="caption key">
+                {surfaces.map(({ trail, runs }) => (
+                  <li>
+                    <i class:list={['dot', { trail }]} />
+                    {runs}
+                  </li>
+                ))}
+                <li class="sizes">
+                  {sizes.map(({ miles, wide }, i) => (
+                    <span>
+                      <i class="dot" style={`--wide: ${wide}cqw`} />
+                      {miles} {i === sizes.length - 1 && 'miles'}
+                    </span>
+                  ))}
+                </li>
+              </ul>
+            </div>
+          ))
+        }
+        <div class="caption minutes" aria-hidden="true">{minutes.map(({ text, at, even }) => <span class:list={{ odd: !even }} style={`--at: ${at}%`}>{text}</span>)}</div>
+      </figure>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { stats } from '../../scripts/stats';
+  stats(document.querySelector<HTMLElement>('main')!);
+</script>
+
+<style>
+  main {
+    margin-bottom: calc(7 * var(--u));
+  }
+  section {
+    padding-top: calc(2.4 * var(--u));
+  }
+  section + section {
+    padding-top: calc(5 * var(--u));
+  }
+  header {
+    display: grid;
+    grid-template-columns: calc(22 * var(--u)) 1fr;
+    align-items: baseline;
+  }
+  header .lead {
+    max-width: 34em;
+    font-variant-numeric: lining-nums;
+    text-wrap: pretty;
+  }
+  /* the title and what is pointed at on the left, the rows on the right, each with its name */
+  figure {
+    display: grid;
+    grid-template-columns: calc(22 * var(--u)) minmax(0, 1fr);
+    padding-top: calc(2.6 * var(--u));
+    font-size: var(--size-small);
+    line-height: 1.25;
+    font-variant-numeric: lining-nums;
+  }
+  figure + figure {
+    padding-top: calc(3.6 * var(--u));
+  }
+  figcaption {
+    padding-right: 18px;
+  }
+  .note {
+    min-height: calc(4.35em + 12px);
+    padding-top: 12px;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .rows {
+    --label: 120px;
+  }
+  .rows > li {
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr);
+    align-items: start;
+  }
+  .name {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--size-minor);
+    line-height: 1.25;
+  }
+  .count {
+    white-space: nowrap;
+  }
+
+  /* ---- the mountains: real outlines, all to one scale. The low ones stand in front. */
+  .paint {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .far,
+  .paces {
+    display: block;
+  }
+  .far figcaption {
+    display: grid;
+    grid-template-columns: calc(22 * var(--u)) minmax(0, 1fr);
+    align-items: baseline;
+    padding: 0;
+  }
+  .far .note {
+    min-height: 0;
+    padding: 0;
+  }
+  .peaks {
+    --columns: 12;
+    --high: clamp(200px, calc(19 * var(--u)), 310px);
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    padding-top: 34px;
+    isolation: isolate;
+    overflow-x: clip;
+  }
+  .air {
+    position: relative;
+    height: var(--high);
+  }
+  .air svg {
+    position: absolute;
+    left: -300%;
+    z-index: var(--front);
+    width: 700%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .air path {
+    fill: color-mix(in srgb, var(--stone) var(--near), var(--pale));
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.35s;
+  }
+  .rope {
+    position: absolute;
+    bottom: var(--from);
+    left: calc(50% - 1.5px + 13px * var(--aside));
+    z-index: 20;
+    width: 3px;
+    height: var(--tall);
+    border-radius: 2px;
+    background: var(--orange);
+    transition:
+      clip-path 1.5s var(--draw),
+      opacity 0.35s;
+    clip-path: inset(-60px);
+  }
+  .rope::before {
+    position: absolute;
+    top: -5px;
+    left: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--orange);
+    content: '';
+  }
+  .rope.turned::before {
+    border: 2.5px solid var(--orange);
+    background: #fff;
+  }
+  .rope b {
+    position: absolute;
+    bottom: calc(100% + 6px + 1.2em * var(--higher, 0));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .rope .left,
+  .rope .right {
+    bottom: calc(100% - 0.6em + 1.2em * var(--higher, 0));
+    left: 11px;
+    transform: none;
+  }
+  .rope .left {
+    right: 11px;
+    left: auto;
+  }
+  .rope.on b {
+    color: var(--orange-text);
+  }
+  .waiting .rope {
+    clip-path: inset(100% -60px -60px);
+  }
+  .called {
+    position: relative;
+    z-index: 21;
+    padding: 8px 4px 0;
+    text-align: center;
+    text-wrap: balance;
+    transition: opacity 0.35s;
+  }
+  .called span {
+    display: block;
+    color: var(--grey);
+  }
+  .peaks li:has(.on) .called {
+    color: var(--orange-text);
+  }
+  /* not of the kind that was picked */
+  .faded path {
+    fill: var(--card);
+  }
+  .faded .rope {
+    opacity: 0;
+  }
+  .faded .called {
+    opacity: 0.35;
+  }
+
+  /* ---- the climbing wall */
+  .key {
+    --hold: 24px;
+    padding-top: 16px;
+  }
+  .key + .key {
+    padding-top: 10px;
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 0;
+  }
+  .key svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin: 0 4.5px;
+    color: var(--orange);
+  }
+  .wall {
+    container-type: inline-size;
+  }
+  .wall li {
+    /* a long row goes on in a second line rather than with marks too small to read */
+    --hold: max(22px, min(36px, calc((100cqw - var(--label)) / var(--longest))));
+    align-items: center;
+    padding: 6px 0;
+  }
+  .wall .name {
+    flex-direction: row;
+    gap: 0 12px;
+    align-items: baseline;
+    line-height: 1.1;
+  }
+  .wall li > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px calc(0.2 * var(--hold));
+    align-items: center;
+    min-height: calc(1.1 * var(--hold));
+  }
+  .key .count {
+    flex: none;
+    min-width: 24px;
+  }
+  .hold {
+    display: flex;
+    flex: none;
+    width: calc(var(--hold) * var(--wide, 1));
+    height: calc(0.88 * var(--hold) * var(--high, 1));
+    border: 1.5px solid var(--orange);
+    border-radius: 54% 46% 42% 58% / 48% 56% 44% 52%;
+    overflow: hidden;
+    rotate: var(--tilt, 0deg);
+    translate: 0 calc(0.14 * var(--hold) * var(--drop, 0));
+    transition: scale 0.25s;
+  }
+  /* a pitch, with the mark of how it went */
+  .hold b {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    background: var(--tint);
+    color: var(--orange);
+  }
+  .hold .led {
+    background: var(--orange);
+    color: #fff;
+  }
+  /* without seams */
+  .hold.led {
+    background: var(--orange);
+  }
+  .hold.led b + b {
+    margin-left: -1px;
+  }
+  .hold svg {
+    width: calc(0.54 * var(--hold));
+    height: calc(0.54 * var(--hold));
+    transition: scale 0.25s;
+  }
+  .wall .hold:has(.on) {
+    scale: calc(1 + 0.12 / var(--wide));
+  }
+  .hold .on svg {
+    scale: 1.3;
+  }
+
+  /* ---- miles week by week */
+  .ridge {
+    position: relative;
+    height: clamp(84px, calc(8 * var(--u)), 130px);
+    margin-top: 26px;
+  }
+  .weeks .rows > li:nth-child(2) {
+    margin-top: 12px;
+  }
+  .ridge svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  .ridge path {
+    fill: var(--stone);
+  }
+  .weeks-of {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  .weeks-of i {
+    position: relative;
+    flex: 1;
+  }
+  .weeks-of .on::before {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--up);
+    background: var(--orange);
+    content: '';
+  }
+  .weeks-of .on::after {
+    position: absolute;
+    bottom: calc(var(--up) - 4.5px);
+    left: calc(50% - 4.5px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    content: '';
+  }
+  .level {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+    color: var(--soft);
+  }
+  /* the name of a race is above the ridge, with a thin line down to its week */
+  p.race {
+    position: absolute;
+    bottom: var(--up);
+    left: calc(var(--left) - 0.5px);
+    height: calc(100% + 4px - var(--up));
+    border-left: 1px solid var(--orange);
+    pointer-events: none;
+  }
+  .race span {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    white-space: nowrap;
+    /* never beyond the ends of the row */
+    transform: translateX(calc(-1 * var(--left)));
+  }
+  .race::after {
+    position: absolute;
+    bottom: -5px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--orange);
+    content: '';
+  }
+  .race small {
+    color: var(--grey);
+    font-size: inherit;
+  }
+  .months {
+    display: flex;
+    grid-column: 2;
+    height: 20px;
+    margin-top: 8px;
+  }
+  .months span {
+    flex: 1;
+  }
+
+  /* ---- a dot for every run, larger for a longer one. The title and the legend are in the empty corners. */
+  .paces {
+    position: relative;
+  }
+  .paces figcaption {
+    position: absolute;
+    z-index: 1;
+    width: calc(22 * var(--u));
+    pointer-events: none;
+  }
+  .swarm {
+    position: relative;
+    container-type: inline-size;
+  }
+  .swarm svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .swarm circle {
+    fill: var(--stone);
+  }
+  .swarm .trail {
+    fill: var(--orange);
+  }
+  .swarm .on {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .swarm .key {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0;
+  }
+  .dot {
+    flex: none;
+    width: var(--wide, 13px);
+    height: var(--wide, 13px);
+    border-radius: 50%;
+    background: var(--stone);
+  }
+  .dot.trail {
+    background: var(--orange);
+  }
+  .sizes span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .minutes {
+    position: relative;
+    height: 28px;
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .minutes span {
+    position: absolute;
+    left: max(var(--at), 15px);
+    transform: translateX(-50%);
+  }
+
+  @media (max-width: 1100px) {
+    .rows {
+      --label: 92px;
+    }
+    .peaks {
+      --columns: 6;
+      --high: clamp(190px, calc(26 * var(--u)), 260px);
+      row-gap: 18px;
+    }
+    /* the mountains in the second row are lower */
+    .peaks li:nth-child(n + 7) {
+      margin-top: calc(-0.2 * var(--high));
+    }
+    .race small {
+      display: none;
+    }
+    /* between the runs and the legend */
+    .paces figcaption {
+      width: 100%;
+    }
+    .paces .note {
+      position: absolute;
+      top: 0;
+      left: 44%;
+      padding: 3px 0 0;
+    }
+    /* the numbers below the grade */
+    .wall {
+      --label: 62px;
+    }
+    .wall li {
+      padding: 10px 0;
+    }
+    .wall .name {
+      flex-direction: column;
+    }
+  }
+  @media (max-width: 760px) {
+    main {
+      margin-bottom: 56px;
+    }
+    section {
+      padding-top: 16px;
+    }
+    section + section {
+      padding-top: 52px;
+    }
+    header {
+      display: block;
+    }
+    header .lead {
+      padding-top: 8px;
+    }
+    figure,
+    figure + figure {
+      display: flex;
+      flex-direction: column;
+      padding-top: 30px;
+    }
+    .odd {
+      visibility: hidden;
+    }
+    /* the legend comes after the wall */
+    .grades figcaption {
+      display: contents;
+    }
+    .grades .note {
+      min-height: calc(1.45em + 2px);
+      padding-top: 2px;
+      white-space: nowrap;
+    }
+    .grades .key {
+      display: flex;
+      flex-wrap: wrap;
+      order: 1;
+      gap: 0 18px;
+      padding: 14px 0 0;
+    }
+    .grades .key + .key {
+      padding: 0;
+    }
+    .key svg {
+      margin: 0;
+    }
+    .key li {
+      gap: 7px;
+    }
+    /* beside the title, so that no space has to be kept for it */
+    figure:not(.grades) figcaption {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 18px;
+      padding: 0 0 8px;
+    }
+    figure:not(.grades) .note {
+      height: 0;
+      min-height: 0;
+      padding-top: 4px;
+      text-wrap: wrap;
+    }
+    /* the name of a row above it, but not on the wall */
+    .rows:not(.wall) > li {
+      display: block;
+    }
+    .rows:not(.wall) .name {
+      flex-direction: row;
+      gap: 0 10px;
+      align-items: baseline;
+      font-size: var(--size-medium);
+    }
+    .peaks {
+      --columns: 4;
+      --high: 140px;
+      row-gap: 14px;
+      padding-top: 36px;
+    }
+    .peaks li:nth-child(n + 7) {
+      margin-top: 0;
+    }
+    .peaks li:nth-child(n + 9) {
+      margin-top: calc(-0.2 * var(--high));
+    }
+    .called {
+      padding: 6px 2px 0;
+      line-height: 1.15;
+    }
+    .paces figcaption,
+    .paces .note {
+      position: static;
+    }
+  }
+  @media (max-width: 369px) {
+    .called {
+      padding: 6px 0 0;
+      letter-spacing: -0.025em;
+    }
+    .swarm .key {
+      top: 20px;
+    }
+    /* room for the longest name */
+    .peaks {
+      margin-inline: -4px;
+      padding-inline: 4px;
+    }
+    /* the longest need two lines */
+    .grades .note {
+      min-height: calc(2.9em + 2px);
+      white-space: normal;
+    }
+  }
+</style>

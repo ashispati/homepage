@@ -6,11 +6,11 @@
 #   title          only if the page should show something other than the place's name
 #   route, summit, miles, feet, time      for both alpine kinds (leave out what you don't have)
 #   routes, hardest                       for cragging
-#   log                                   every route, for the Stats page, which is on the "stats" branch for now: its grade,
-#                                         the number of pitches if it had several, led (true, or the pitches you led, such as
-#                                         [2, 4]; leave it out if you followed or top-roped), and how it went: onsight, flash,
-#                                         redpoint (finished, but with a fall or a take) or fell (not finished). If pitches
-#                                         went differently, list all of them. "routes" is how many there are.
+#   log                                   every route, for the Stats page: its grade, the number of pitches if it had several,
+#                                         led (true, or the pitches you led, such as [2, 4]; leave it out if you followed or
+#                                         top-roped), and how it went: onsight, flash, redpoint (finished, but with a fall or
+#                                         a take) or fell (not finished). If pitches went differently, list all of them.
+#                                         "routes" is how many there are.
 #   half_marathon, volunteered            for races
 #   title, line                           for running milestones, which are only on the timeline
 #   photos         the first one is the highlight. "photo" is the file name without its ending.
