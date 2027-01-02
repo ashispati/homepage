@@ -21,10 +21,12 @@ Pages hold layout only. Their words come from `src/content/*.yaml`, and `inline(
 
 ## Outdoors
 
-One data set with three views. `getTrips()` in `src/lib/trips.ts` reads `outings.yaml` and writes the sentences ("Nine routes, up to 5.9+"), so change wording there, not on a page. The timeline, the map and the stats all use it and share `OutdoorsHead.astro` (view switch on the left, activity filters on the right). The timeline and the map also share `Credit.astro`, and `PhotoStrip.astro` with `scripts/photo-strip.ts` (flipping through photos in place).
+One data set with two views, a timeline and a map. `getTrips()` in `src/lib/trips.ts` reads `outings.yaml` and writes the sentences ("Nine routes, up to 5.9+"), so change wording there, not on a page. Both use it and share `OutdoorsHead.astro` (view switch on the left, activity filters on the right), `Credit.astro`, and `PhotoStrip.astro` with `scripts/photo-strip.ts` (flipping through photos in place).
 
 - **Kinds**: alpine snow, alpine rock, cragging rock and running, named in `kinds` in `src/lib/trips.ts`, which the filters and the map's legend are made from. The split of the climbs follows the owner's own log; don't guess it for a new one. A new kind (cragging ice is planned) needs a name in `kinds`, a place in the schema and in `describe()`, and a mark in `Icon.astro`. Every kind in the list gets a filter, so add it together with its first outing.
 - **Running milestones** are entries of `kind: milestone`. They have no place, so they are on the timeline and not on the map, and `getTrips()` gives them the kind `race`, so the Running filter shows them with the races.
+- **Stats**, a third view, is not live: it is on the `stats` branch, which is `main` with one commit on top that adds the page, its data and its notes here. Merge `main` into it to keep it up to date, and merge it into `main` to take it live.
+- Still fill in `log` for a new day of cragging, which that page is made from. The owner's sheet has only the worst pitch of a route: for a route with several pitches, ask about the others if it wasn't a flash or an onsight.
 - Climbs are dated by the summit day. Outings that didn't reach the top are included.
 - What belongs to one view only is directly below the view's name, not in the bar the views share: the years on the timeline, "Whole map" in the map's corner. On phones that row is the only one that stays in view. There is no introduction beside the title.
 
@@ -42,18 +44,6 @@ One data set with three views. `getTrips()` in `src/lib/trips.ts` reads `outings
 - `spread()` moves marks that would cover each other a few pixels apart, and `label()` decides which names fit and on which side of the mark they go. When they compete, the place that comes first in `places.ts` wins.
 - A place has one kind on the map, that of its latest outing. Marks are white symbols on orange discs (a broad snowy peak, jagged rock, a climber on a wall, a runner), explained in the legend below the map, not in the filters. Every place shows its own symbol at every zoom, never only a dot.
 - On phones the map must stay large enough for the places to be readable.
-
-**Stats**: `src/lib/stats.ts` works out four figures in the build: mountains, a wall of climbing holds, ridges of miles and a cloud of runs. `scripts/stats.ts` only tells more about what is pointed at, beside or below the title of the figure (on phones no space is kept for it, except on the wall), draws the climbs once and filters.
-
-- Climbs and routes come from `outings.yaml`, so a new outing turns up by itself; a climbed mountain also needs its skyline in `src/data/peaks.ts`. Running comes from `stats.yaml`: no names, dates or places of single runs, because this folder is public.
-- Drawings, not tables, bars or rows of big numbers. No captions that explain a figure: one that needs a sentence has to be drawn differently. A title names what is counted ("Feet climbed", "Miles per week", "Pace per mile"), numbers and names stand right at the marks, a legend has a few words at most, and totals are in one sentence beside each title. A new figure has to say something the others don't. The page stays at about three and a half screens on a desktop.
-- One grey-blue for what is counted (`--stone`, down to `--pale` for the mountains far away), and orange for the climbs, the races, the trail runs and whatever is pointed at. No gradients.
-- **Mountains**: real skylines at one scale for about 4.6 km on both sides of the summit; beyond that the ridges are made up, only so that nothing ends in a cliff. Each orange line goes from where a climb began to where it ended, with the feet climbed at its end, and a hollow end for turning around. A climb without `feet` has no line: never fill it in with a guess. A mountain with no other climb then has only a dot on its summit. The sentence above says "Tracked climbs total".
-- **Wall**: it tells two independent things apart. Who led is the colour (orange, or pale for followed and top rope), and how it went is the mark in each pitch (an eye for onsight, a bolt for flash, a dot for redpoint, a cross for not finished). Redpoint here means finished, with a fall or a take. A hold is a route, with its pitches from first to last.
-  - All of it is in `log` in `outings.yaml`, from the owner's sheet, which has only the worst pitch of a route. For a new route with several pitches, ask about the others if it wasn't a flash or an onsight. The sheet doesn't grade single pitches, so the hardest lead is taken from routes led throughout.
-  - The grade is the heading of its row, as large as the smallest headings, and the count by it is small and grey: 3/15 is 3 pitches led of 15 climbed, explained once in the legend. It counts pitches, not routes, each under the grade of its route. Swapped leads and pitches not finished have no number.
-  - Space keeps the rows apart, not lines. There is no caption: what a pitch was appears below the legend, or on phones below the title. On phones the legend is below the wall.
-- **Cloud of runs**: a dot is larger for a longer run, and its height means nothing. The title and the legend are in its empty corners. Trail runs are known only from their type or name on Strava, so some may be missing; road runs are all the others, treadmill included. The longest run shown is 19.8 miles: one of 20 miles counts in the totals but has no dot.
 
 ## About
 

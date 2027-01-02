@@ -6,7 +6,7 @@ export const glide = (): ScrollBehavior => (calm.matches ? 'auto' : 'smooth');
 
 export const all = <T extends HTMLElement = HTMLElement>(css: string, within: ParentNode = document) => [...within.querySelectorAll<T>(css)];
 
-/** The filters in the bar of the three Outdoors pages. The kind is '' for all of them. */
+/** The filters in the bar of the Outdoors pages. The kind is '' for all of them. */
 export function onFilter(show: (kind: string) => void) {
   const buttons = all('[data-show]');
   buttons.forEach((button) =>

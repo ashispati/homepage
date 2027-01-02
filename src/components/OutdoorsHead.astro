@@ -1,17 +1,16 @@
 ---
-// The top of the three Outdoors pages: the title, and a bar with the three views on the left and what to show on the right.
+// The top of the Outdoors pages: the title, and a bar with the views on the left and what to show on the right.
 import { to } from '../lib/text';
 import { kinds } from '../lib/trips';
 import PageHead from './PageHead.astro';
 interface Props {
-  view: 'Timeline' | 'Map' | 'Stats';
+  view: 'Timeline' | 'Map';
 }
 const { view } = Astro.props;
 const choices = Object.entries({ '': 'All', ...kinds });
 const views = [
   { label: 'Timeline', href: '/outdoors/' },
   { label: 'Map', href: '/outdoors/map/' },
-  { label: 'Stats', href: '/outdoors/stats/' },
 ];
 ---
 

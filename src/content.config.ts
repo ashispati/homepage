@@ -102,17 +102,6 @@ const research = defineCollection({
   schema: z.object({ intro: z.string(), areas: z.array(z.object({ title: z.string(), text: z.string() })).length(3) }),
 });
 
-const run = z.tuple([z.number().positive(), z.number().positive()]);
-const stats = defineCollection({
-  loader: page('stats'),
-  schema: z.object({
-    since: z.string(),
-    feet: z.number(),
-    weeks: z.record(z.string(), z.array(z.number()).length(52)),
-    runs: z.object({ trail: z.array(run), other: z.array(run), by_hand: z.array(run) }),
-  }),
-});
-
 const photography = defineCollection({
   loader: page('photography'),
   schema: z
@@ -141,4 +130,4 @@ const photography = defineCollection({
     }),
 });
 
-export const collections = { outings, publications, home, about, research, stats, photography };
+export const collections = { outings, publications, home, about, research, photography };

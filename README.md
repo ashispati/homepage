@@ -19,8 +19,7 @@ All text is in `src/content/`. Pages update as soon as a file is saved.
 |---|---|
 | `home.yaml`, `about.yaml`, `research.yaml` | the text of those pages |
 | `publications.yaml` | the publication list |
-| `outings.yaml` | every climb, day on rock and race, for the timeline, the map and the stats, and running milestones, for the timeline only |
-| `stats.yaml` | the running numbers on the Stats page |
+| `outings.yaml` | every climb, day on rock and race, for the timeline and the map, and running milestones, for the timeline only |
 | `photography.yaml` | the photos in the order they hang, with locations, dates and tags |
 
 The menu and contact links are in `src/data/site.ts`; the contact links are shown as icons, which are drawn in `src/components/Icon.astro`. Text in `[square brackets]` is still to be written.
@@ -28,7 +27,7 @@ The menu and contact links are in `src/data/site.ts`; the contact links are show
 ## Adding an outing
 
 1. Put the original photos in `../example_photos` (outside this project, and never published).
-2. Add an entry at the top of `outings.yaml`. The first photo listed is the highlight. The fields are explained at the top of the file. The feet and route grades also feed the Stats page, which brings itself up to date.
+2. Add an entry at the top of `outings.yaml`. The first photo listed is the highlight. The fields are explained at the top of the file.
 3. Run `npm run photos`. It makes smaller copies without location data in `src/assets/outings`.
 
 A new place also needs an entry in `src/data/places.ts`. The order there decides whose name is shown when space is short, the most important first. If it lies outside the existing close-up drawings, it needs a drawing of its own, made with `../mockups/tools/terrain.py` from the elevation data in `../mockups/terrain_data`.
@@ -36,10 +35,6 @@ A new place also needs an entry in `src/data/places.ts`. The order there decides
 ## Adding a running milestone
 
 Add an entry to `outings.yaml` with `kind: milestone`, a date, a `title` and a `line`. Put the number in the title. It has no place, and a photo is optional.
-
-## Bringing the running stats up to date
-
-`stats.yaml` holds the miles of each week and the pace and length of every run, without dates, names or places. It was read from Strava and is not connected to it, so replace all of it at once. What each part means is explained in the file.
 
 ## Adding a photograph
 
